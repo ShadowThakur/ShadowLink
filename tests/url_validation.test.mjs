@@ -130,15 +130,24 @@ test('Google Safe Browsing helper skips when unconfigured, rejects flagged URLs,
   assert.deepEqual(await checkGoogleSafeBrowsing('https://example.com', 'test-key', errorFetch), { safe: true });
 });
 
-test('redirect preview sets noindex/no-referrer headers and escapes XSS payloads safely', async () => {
+test('redirect preview sets noindex/no-referrer headers, includes safety notice & slug abuse link, and escapes XSS payloads safely', async () => {
   const xssTarget = 'https://example.com/?q=</script><img src=x onerror=alert(1)>&a="\'';
-  const res = renderRedirectPreviewPage(xssTarget, 'example.com');
+  const res = renderRedirectPreviewPage(xssTarget, 'example.com', 'k9P2mX');
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow');
   assert.equal(res.headers.get('Referrer-Policy'), 'no-referrer');
   assert.equal(res.headers.get('Cache-Control'), 'no-store');
 
   const html = await res.text();
+  assert.equal(html.includes('Review destination URL before continuing...'), true);
+  assert.equal(
+    html.includes('Destination links are user-generated. Always verify the domain before entering sensitive information.'),
+    true,
+  );
+  assert.equal(
+    html.includes('mailto:abuse@shadowthakur.in?subject=ShadowLink%20Abuse%20Report%20(%2Fk9P2mX)'),
+    true,
+  );
   assert.equal(html.match(/<\/script>/g)?.length, 1);
   assert.equal(escapeHtml('<script>"\'&'), '&lt;script&gt;&quot;&#39;&amp;');
   assert.equal(safeJsonStringForScript('</script>').includes('\\u003c/script\\u003e'), true);

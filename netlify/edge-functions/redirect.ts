@@ -142,10 +142,18 @@ function renderExpiredOrMissingPage(status: 404 | 410, isExpired: boolean): Resp
   });
 }
 
-export function renderRedirectPreviewPage(targetUrl: string, hostname: string): Response {
+export function renderRedirectPreviewPage(
+  targetUrl: string,
+  hostname: string,
+  slug = "",
+): Response {
   const safeTargetAttr = escapeHtml(targetUrl);
   const safeHostHtml = escapeHtml(hostname);
   const safeTargetJs = safeJsonStringForScript(targetUrl);
+  const abuseHref = slug
+    ? `mailto:abuse@shadowthakur.in?subject=ShadowLink%20Abuse%20Report%20(${encodeURIComponent(`/${slug}`)})`
+    : "mailto:abuse@shadowthakur.in?subject=ShadowLink%20Abuse%20Report";
+  const safeAbuseHref = escapeHtml(abuseHref);
   const nonce = crypto.randomUUID().replace(/-/g, "");
 
   const html = `<!doctype html>
@@ -375,6 +383,14 @@ export function renderRedirectPreviewPage(targetUrl: string, hostname: string): 
       align-items: center;
     }
     .btn-fallback:hover { color: var(--copper); }
+    .safety-notice {
+      margin: 4px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
     .site-footer {
       border-top: 1px solid var(--border);
       padding: 16px 20px;
@@ -434,7 +450,7 @@ export function renderRedirectPreviewPage(targetUrl: string, hostname: string): 
       </div>
 
       <div class="timer-row">
-        <span id="status-copy">Verifying link and preparing redirect...</span>
+        <span id="status-copy">Review destination URL before continuing...</span>
         <span class="timer-value" id="countdown-readout" aria-live="polite">5s</span>
       </div>
 
@@ -447,6 +463,8 @@ export function renderRedirectPreviewPage(targetUrl: string, hostname: string): 
           aria-disabled="true"
         >Wait 5s...</a>
       </div>
+
+      <p class="safety-notice">Destination links are user-generated. Always verify the domain before entering sensitive information.</p>
     </section>
 
     <aside class="ad-slot-wrap" aria-label="Advertisement">
@@ -456,7 +474,7 @@ export function renderRedirectPreviewPage(targetUrl: string, hostname: string): 
   </main>
 
   <footer class="site-footer">
-    <a href="/">Create an expiring link</a> · <a href="mailto:abuse@shadowthakur.in?subject=ShadowLink%20Abuse%20Report">Report Abuse</a>
+    <a href="/">Create an expiring link</a> · <a href="${safeAbuseHref}">Report Abuse</a>
   </footer>
 
   <script nonce="${nonce}">
@@ -650,5 +668,5 @@ export default async function handler(request: Request, context: Context): Promi
     });
   }
 
-  return renderRedirectPreviewPage(parsedTarget.toString(), parsedTarget.hostname);
+  return renderRedirectPreviewPage(parsedTarget.toString(), parsedTarget.hostname, row.slug);
 }

@@ -1420,12 +1420,13 @@ summary:focus-visible {
 
 /* Native Terms <dialog> Modal */
 dialog.terms-dialog {
-  width: min(calc(100vw - 2rem), 480px);
+  width: min(calc(100vw - 2rem), 540px);
+  max-height: min(88dvh, 680px);
   margin: auto;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  background: var(--surface);
+  background: var(--canvas);
   color: var(--ink);
   box-shadow: 0 20px 44px rgba(26, 26, 24, 0.14);
 }
@@ -1490,6 +1491,28 @@ dialog.terms-dialog::backdrop {
 .terms-body {
   font-size: 0.9rem;
   color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+  max-height: 58dvh;
+  padding-right: 0.25rem;
+}
+
+.legal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.legal-heading {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--copper);
 }
 
 .terms-body p {

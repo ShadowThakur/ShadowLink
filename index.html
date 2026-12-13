@@ -729,7 +729,7 @@
         Built by <a class="footer-link footer-link--strong" href="https://shadowthakur.in/" target="_blank" rel="noopener noreferrer">Shivam Kumar Singh · shadowthakur.in</a>
       </span>
       <div class="footer-actions">
-        <button type="button" id="terms-btn" class="footer-btn" command="show-modal" commandfor="terms-dialog">Terms of Use</button>
+        <button type="button" id="terms-btn" class="footer-btn" command="show-modal" commandfor="terms-dialog">Terms &amp; Privacy</button>
         <span class="footer-sep" aria-hidden="true">·</span>
         <a class="footer-link" href="mailto:abuse@shadowthakur.in?subject=ShadowLink%20Abuse%20Report">Report Abuse</a>
       </div>
@@ -739,9 +739,9 @@
   <dialog id="terms-dialog" class="terms-dialog" closedby="any" aria-labelledby="terms-title">
     <div class="terms-shell">
       <div class="terms-head">
-        <h1 id="terms-title" class="terms-title">Terms of Use</h1>
+        <h1 id="terms-title" class="terms-title">Terms &amp; Privacy</h1>
         <form method="dialog">
-          <button type="submit" class="dialog-close" aria-label="Close terms dialog" autofocus>
+          <button type="submit" class="dialog-close" aria-label="Close Terms and Privacy dialog" autofocus>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M18 6 6 18" />
               <path d="m6 6 12 12" />
@@ -750,14 +750,25 @@
         </form>
       </div>
       <div class="terms-body">
-        <p>ShadowLink creates temporary short links for public <code>http://</code> and <code>https://</code> destinations and client-side QR codes.</p>
-        <ul>
-          <li><strong>Automatic expiration:</strong> Public short links expire automatically after 4, 6, 12, or 24 hours. Expired links return an unavailable notice.</li>
-          <li><strong>Direct QR mode:</strong> Payloads entered in Direct QR Only are encoded locally in browser memory without transmission or storage.</li>
-          <li><strong>Redirects &amp; advertising:</strong> Public short links display a 5-second destination safety and ad-supported preview page before forwarding, while Admin permanent links perform instant HTTP 302 redirects. The web studio may also show lightweight, non-intrusive display ads to support free hosting.</li>
-          <li><strong>Acceptable use:</strong> Do not shorten links to malware, phishing pages, illegal content, or local/private network addresses.</li>
-          <li><strong>Rate limits:</strong> Public link shortening is limited to 20 links per hour per IP address to prevent abuse.</li>
-        </ul>
+        <section class="legal-section" aria-labelledby="legal-terms-heading">
+          <h2 id="legal-terms-heading" class="legal-heading">Terms of Use</h2>
+          <ul>
+            <li><strong>Prohibited content:</strong> Do not shorten or encode links for phishing, malware, fraud, spam, unlawful content, or local/private network addresses.</li>
+            <li><strong>User-generated destinations:</strong> All destination URLs are submitted by users. ShadowLink does not review, endorse, or guarantee the safety or accuracy of external sites.</li>
+            <li><strong>Immediate removal:</strong> We reserve the right to disable or delete any short link immediately upon receiving an abuse report.</li>
+            <li><strong>Public redirects &amp; limits:</strong> Public short links auto-expire in 4h to 24h, pass through a 5-second safety preview before forwarding, and are capped at 20 links per hour per IP address.</li>
+          </ul>
+        </section>
+
+        <section class="legal-section" aria-labelledby="legal-privacy-heading">
+          <h2 id="legal-privacy-heading" class="legal-heading">Privacy Policy</h2>
+          <ul>
+            <li><strong>Zero account required:</strong> No signup or login is required. Payloads entered in Direct QR Only run locally in your browser without server storage.</li>
+            <li><strong>Automatic link expiry:</strong> Public short links automatically expire after 4h, 6h, 12h, or 24h.</li>
+            <li><strong>Minimal security telemetry:</strong> Cryptographically hashed IP addresses are stored temporarily solely for anti-spam rate limiting and Admin brute-force protection.</li>
+            <li><strong>Advertising cookies:</strong> Third-party advertising partners (such as Google AdSense) may use cookies or device identifiers to serve and measure lightweight display ads when enabled.</li>
+          </ul>
+        </section>
       </div>
       <div class="terms-foot">
         <a class="footer-link" href="mailto:abuse@shadowthakur.in?subject=ShadowLink%20Abuse%20Report">Report abuse via email</a>
