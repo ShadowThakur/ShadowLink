@@ -1,13 +1,25 @@
 (() => {
   'use strict';
 
-  // --- ISO/IEC 18004 QR Code Generator (Versions 1-10, Byte Mode, EC-M) ---
+  // --- ISO/IEC 18004 QR Code Generator (Versions 1-10, Byte Mode, EC-M with automatic EC-L fallback) ---
   const EC_BITS = { L: 0b01, M: 0b00, Q: 0b11, H: 0b10 };
   const ALIGN_TABLE = {
     1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30],
     6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50],
   };
   const EC_BLOCKS = {
+    L: {
+      1: [7, 1, 19, 0, 0],
+      2: [10, 1, 34, 0, 0],
+      3: [15, 1, 55, 0, 0],
+      4: [20, 1, 80, 0, 0],
+      5: [26, 1, 108, 0, 0],
+      6: [18, 2, 68, 0, 0],
+      7: [20, 2, 78, 0, 0],
+      8: [24, 2, 97, 0, 0],
+      9: [30, 2, 116, 0, 0],
+      10: [18, 2, 68, 2, 69],
+    },
     M: {
       1: [10, 1, 16, 0, 0],
       2: [16, 1, 28, 0, 0],
@@ -117,20 +129,29 @@
   }
 
   function encodeQr(text) {
-    const ecLevel = 'M';
     const bytes = new TextEncoder().encode(text);
-    const table = EC_BLOCKS[ecLevel];
+    let ecLevel = '';
     let version = 0;
-    for (let ver = 1; ver <= 10; ver++) {
-      const [, g1c, g1d, g2c, g2d] = table[ver];
-      const maxBytes = Math.floor(((g1c * g1d + g2c * g2d) * 8 - (4 + (ver >= 10 ? 16 : 8))) / 8);
-      if (bytes.length <= maxBytes) {
-        version = ver;
-        break;
-      }
-    }
-    if (!version) throw new Error('Short URL exceeds QR capacity.');
 
+    for (const candidateEc of ['M', 'L']) {
+      const table = EC_BLOCKS[candidateEc];
+      for (let ver = 1; ver <= 10; ver++) {
+        const [, g1c, g1d, g2c, g2d] = table[ver];
+        const maxBytes = Math.floor(((g1c * g1d + g2c * g2d) * 8 - (4 + (ver >= 10 ? 16 : 8))) / 8);
+        if (bytes.length <= maxBytes) {
+          ecLevel = candidateEc;
+          version = ver;
+          break;
+        }
+      }
+      if (version) break;
+    }
+
+    if (!version) {
+      throw new Error(`Input (${bytes.length} bytes) exceeds 271-byte direct QR limit.`);
+    }
+
+    const table = EC_BLOCKS[ecLevel];
     const size = 17 + 4 * version;
     const [ecLen, g1Count, g1Data, g2Count, g2Data] = table[version];
     const totalDataBytes = g1Count * g1Data + g2Count * g2Data;
@@ -283,7 +304,7 @@
         bestGrid = grid;
       }
     }
-    return { version, size, modules: bestGrid };
+    return { version, size, ecLevel, byteLength: bytes.length, modules: bestGrid };
   }
 
   function buildQrSvg(matrix, themeKey = 'ivory', margin = 4) {
@@ -324,7 +345,28 @@
     return canvas.toDataURL('image/png');
   }
 
-  // --- URL Validation (matches backend rules) ---
+  function triggerSvgDownload(svgMarkup, filename) {
+    if (!svgMarkup) return;
+    const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function triggerPngDownload(matrix, themeKey, filename) {
+    if (!matrix) return;
+    const pngUrl = renderQrPngDataUrl(matrix, themeKey, 4, 1024);
+    if (!pngUrl) return;
+    const a = document.createElement('a');
+    a.href = pngUrl;
+    a.download = filename;
+    a.click();
+  }
+
+  // --- URL Validation (matches backend rules for Short Link + QR mode) ---
   const SELF_DOMAINS = new Set([
     'shadow-qr.netlify.app',
     'qr.shadowthakur.in',
@@ -465,7 +507,53 @@
   checkLegacyRedirect();
   window.addEventListener('hashchange', checkLegacyRedirect);
 
-  // --- Studio DOM & State ---
+  // --- Shared Contrast State ---
+  let activeQrTheme = 'ivory';
+  const contrastPills = document.querySelectorAll('[data-qr-theme]');
+
+  function syncContrastButtons() {
+    contrastPills.forEach((btn) => {
+      const active = (btn.getAttribute('data-qr-theme') || 'ivory') === activeQrTheme;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  // --- Two-Mode Accessible Tab Switcher ---
+  const tabs = Array.from(document.querySelectorAll('.mode-tab[role="tab"]'));
+  const panels = Array.from(document.querySelectorAll('.mode-panel[role="tabpanel"]'));
+
+  function activateModeTab(nextTab, moveFocus = false) {
+    if (!nextTab) return;
+    const targetId = nextTab.getAttribute('aria-controls');
+    tabs.forEach((tab) => {
+      const selected = tab === nextTab;
+      tab.classList.toggle('is-active', selected);
+      tab.setAttribute('aria-selected', String(selected));
+      tab.setAttribute('tabindex', selected ? '0' : '-1');
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.id !== targetId;
+    });
+    if (moveFocus) nextTab.focus();
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateModeTab(tab, false));
+    tab.addEventListener('keydown', (e) => {
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (index + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (index - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+      if (nextIdx >= 0) {
+        e.preventDefault();
+        activateModeTab(tabs[nextIdx], true);
+      }
+    });
+  });
+
+  // --- Mode 1: Short Link + QR ---
   const form = document.getElementById('shorten-form');
   const urlInput = document.getElementById('url-input');
   const urlWrap = urlInput?.closest('.url-input-wrap');
@@ -499,16 +587,14 @@
   const checkIcon = document.getElementById('check-icon');
   const copyLabel = document.getElementById('copy-label');
   const qrHost = document.getElementById('qr-host');
-  const contrastPills = document.querySelectorAll('[data-qr-theme]');
   const downloadPngBtn = document.getElementById('download-png-btn');
   const downloadSvgBtn = document.getElementById('download-svg-btn');
 
   let hasInteractedWithUrl = false;
   let adminOpen = false;
-  let activeMatrix = null;
-  let activeSvg = '';
+  let shortMatrix = null;
+  let shortSvg = '';
   let activeSlug = 'shadowqr';
-  let activeQrTheme = 'ivory';
   let activeExpiresMs = null;
   let countdownTimer = null;
   let copyTimer = null;
@@ -610,18 +696,18 @@
     resultCountdown.textContent = `${pad(hrs)}:${pad(mins)}:${pad(secs)} left`;
   }
 
-  function renderQrPreview() {
-    if (!activeMatrix || !qrHost) return;
-    activeSvg = buildQrSvg(activeMatrix, activeQrTheme, 4);
+  function renderShortQrPreview() {
+    if (!shortMatrix || !qrHost) return;
+    shortSvg = buildQrSvg(shortMatrix, activeQrTheme, 4);
     qrHost.setAttribute('data-theme', activeQrTheme);
-    qrHost.innerHTML = activeSvg;
+    qrHost.innerHTML = shortSvg;
   }
 
   function renderResult(data) {
     if (!resultStage || !resultShortUrl || !resultExpiryBadge || !qrHost) return;
     const shortUrl = data.short_url;
     activeSlug = data.slug || 'shadowqr';
-    activeMatrix = encodeQr(shortUrl);
+    shortMatrix = encodeQr(shortUrl);
 
     resultShortUrl.textContent = shortUrl;
     resultShortUrl.href = shortUrl;
@@ -650,7 +736,7 @@
       }
     }
 
-    renderQrPreview();
+    renderShortQrPreview();
     resultStage.hidden = false;
 
     if (copyTimer) window.clearTimeout(copyTimer);
@@ -660,21 +746,6 @@
     if (copyLabel) copyLabel.textContent = 'Copy';
   }
 
-  // Contrast Switcher
-  contrastPills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      const theme = pill.getAttribute('data-qr-theme') || 'ivory';
-      activeQrTheme = theme;
-      contrastPills.forEach((btn) => {
-        const active = btn === pill;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
-      renderQrPreview();
-    });
-  });
-
-  // URL Input Events
   urlInput?.addEventListener('blur', () => {
     const val = urlInput.value.trim();
     if (!val) {
@@ -744,7 +815,6 @@
     setAdminExpanded(!adminOpen);
   });
 
-  // Form Submission -> POST /api/shorten
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!urlInput || !submitBtn || !submitLabel) return;
@@ -812,7 +882,6 @@
     }
   });
 
-  // Copy Short URL
   async function copyTextToClipboard(text) {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
@@ -850,26 +919,176 @@
     }
   });
 
-  // Download SVG & PNG (1024px)
   downloadSvgBtn?.addEventListener('click', () => {
-    if (!activeSvg) return;
-    const blob = new Blob([activeSvg], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `shadowqr-${activeSlug}.svg`;
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    triggerSvgDownload(shortSvg, `shadowqr-${activeSlug}.svg`);
   });
 
   downloadPngBtn?.addEventListener('click', () => {
-    if (!activeMatrix) return;
-    const pngUrl = renderQrPngDataUrl(activeMatrix, activeQrTheme, 4, 1024);
-    if (!pngUrl) return;
-    const a = document.createElement('a');
-    a.href = pngUrl;
-    a.download = `shadowqr-${activeSlug}-1024px.png`;
-    a.click();
+    triggerPngDownload(shortMatrix, activeQrTheme, `shadowqr-${activeSlug}-1024px.png`);
+  });
+
+  // --- Mode 2: Direct QR Only (Instant Client-Side, Live Preview, Zero DB) ---
+  const directInput = document.getElementById('direct-input');
+  const directWrap = document.getElementById('direct-input-wrap');
+  const directActionBtn = document.getElementById('direct-action-btn');
+  const directPasteIcon = document.getElementById('direct-action-icon-paste');
+  const directClearIcon = document.getElementById('direct-action-icon-clear');
+  const directActionText = document.getElementById('direct-action-text');
+  const directError = document.getElementById('direct-error');
+
+  const directStatusBadge = document.getElementById('direct-status-badge');
+  const directByteReadout = document.getElementById('direct-byte-readout');
+  const directSummary = document.getElementById('direct-summary');
+  const directQrHost = document.getElementById('direct-qr-host');
+  const directQrPlaceholder = document.getElementById('direct-qr-placeholder');
+  const directDownloadPngBtn = document.getElementById('direct-download-png-btn');
+  const directDownloadSvgBtn = document.getElementById('direct-download-svg-btn');
+
+  let directMatrix = null;
+  let directSvg = '';
+
+  function syncDirectActionButton() {
+    if (!directInput || !directActionBtn || !directActionText || !directPasteIcon || !directClearIcon) return;
+    const hasValue = directInput.value.trim().length > 0;
+    directPasteIcon.toggleAttribute('hidden', hasValue);
+    directClearIcon.toggleAttribute('hidden', !hasValue);
+    directActionText.textContent = hasValue ? 'Clear' : 'Paste';
+    directActionBtn.setAttribute('aria-label', hasValue ? 'Clear direct QR input' : 'Paste text from clipboard');
+  }
+
+  function setDirectError(message) {
+    if (!directInput || !directWrap || !directError) return;
+    if (message) {
+      directWrap.classList.add('is-invalid');
+      directInput.setAttribute('aria-invalid', 'true');
+      directInput.setAttribute('aria-describedby', 'direct-hint direct-error');
+      directError.textContent = message;
+      directError.hidden = false;
+    } else {
+      directWrap.classList.remove('is-invalid');
+      directInput.setAttribute('aria-invalid', 'false');
+      directInput.setAttribute('aria-describedby', 'direct-hint');
+      directError.textContent = '';
+      directError.hidden = true;
+    }
+  }
+
+  function renderDirectQrState() {
+    if (!directInput || !directQrHost || !directStatusBadge || !directByteReadout || !directSummary) return;
+    const raw = directInput.value.trim();
+
+    if (!raw) {
+      directMatrix = null;
+      directSvg = '';
+      setDirectError('');
+      directStatusBadge.textContent = 'Client-side only';
+      directByteReadout.textContent = '0 bytes';
+      directSummary.textContent = 'Type or paste any URL, Wi-Fi string, or text above to render a live QR code.';
+      directQrHost.setAttribute('data-theme', activeQrTheme);
+      directQrHost.classList.add('is-empty');
+      if (directQrPlaceholder) {
+        directQrHost.replaceChildren(directQrPlaceholder);
+      }
+      if (directDownloadPngBtn) directDownloadPngBtn.disabled = true;
+      if (directDownloadSvgBtn) directDownloadSvgBtn.disabled = true;
+      return;
+    }
+
+    // Reject javascript:/data: executable URI schemes for safety, allow all normal URLs, Wi-Fi payloads, and text.
+    if (/^(javascript|vbscript|data):/i.test(raw)) {
+      directMatrix = null;
+      directSvg = '';
+      setDirectError('Executable javascript: and data: URIs cannot be encoded.');
+      directQrHost.classList.add('is-empty');
+      if (directQrPlaceholder) directQrHost.replaceChildren(directQrPlaceholder);
+      if (directDownloadPngBtn) directDownloadPngBtn.disabled = true;
+      if (directDownloadSvgBtn) directDownloadSvgBtn.disabled = true;
+      return;
+    }
+
+    try {
+      directMatrix = encodeQr(raw);
+      directSvg = buildQrSvg(directMatrix, activeQrTheme, 4);
+      setDirectError('');
+      directStatusBadge.textContent = `QR V${directMatrix.version} · EC-${directMatrix.ecLevel}`;
+      directByteReadout.textContent = `${directMatrix.byteLength} bytes`;
+      directSummary.textContent = raw;
+      directQrHost.setAttribute('data-theme', activeQrTheme);
+      directQrHost.classList.remove('is-empty');
+      directQrHost.innerHTML = directSvg;
+      if (directDownloadPngBtn) directDownloadPngBtn.disabled = false;
+      if (directDownloadSvgBtn) directDownloadSvgBtn.disabled = false;
+    } catch (err) {
+      directMatrix = null;
+      directSvg = '';
+      setDirectError(err instanceof Error ? err.message : 'Input exceeds direct QR capacity.');
+      directStatusBadge.textContent = 'Too long for QR';
+      directByteReadout.textContent = `${new TextEncoder().encode(raw).length} bytes`;
+      directQrHost.classList.add('is-empty');
+      if (directQrPlaceholder) directQrHost.replaceChildren(directQrPlaceholder);
+      if (directDownloadPngBtn) directDownloadPngBtn.disabled = true;
+      if (directDownloadSvgBtn) directDownloadSvgBtn.disabled = true;
+    }
+  }
+
+  directInput?.addEventListener('input', () => {
+    syncDirectActionButton();
+    renderDirectQrState();
+  });
+
+  directActionBtn?.addEventListener('click', async () => {
+    if (!directInput) return;
+    if (directInput.value.trim().length > 0) {
+      directInput.value = '';
+      syncDirectActionButton();
+      renderDirectQrState();
+      directInput.focus();
+      return;
+    }
+
+    if (!navigator.clipboard?.readText) {
+      setDirectError('Clipboard paste is unavailable here. Paste manually with Ctrl+V.');
+      directInput.focus();
+      return;
+    }
+
+    try {
+      const text = (await navigator.clipboard.readText()).trim();
+      if (!text) {
+        setDirectError('Your clipboard is empty.');
+        directInput.focus();
+        return;
+      }
+      directInput.value = text;
+      syncDirectActionButton();
+      renderDirectQrState();
+      directInput.focus();
+    } catch {
+      setDirectError('Clipboard permission denied. Paste manually into the field.');
+      directInput.focus();
+    }
+  });
+
+  directDownloadSvgBtn?.addEventListener('click', () => {
+    triggerSvgDownload(directSvg, 'shadowqr-direct.svg');
+  });
+
+  directDownloadPngBtn?.addEventListener('click', () => {
+    triggerPngDownload(directMatrix, activeQrTheme, 'shadowqr-direct-1024px.png');
+  });
+
+  // --- Shared Contrast Switcher Event Wiring ---
+  contrastPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      activeQrTheme = pill.getAttribute('data-qr-theme') || 'ivory';
+      syncContrastButtons();
+      renderShortQrPreview();
+      if (directMatrix) {
+        renderDirectQrState();
+      } else {
+        directQrHost?.setAttribute('data-theme', activeQrTheme);
+      }
+    });
   });
 
   // Terms Dialog Progressive Enhancement (Invoker Commands + Light-Dismiss Fallback)
@@ -899,4 +1118,6 @@
   }
 
   syncUrlActionButton();
+  syncDirectActionButton();
+  renderDirectQrState();
 })();
