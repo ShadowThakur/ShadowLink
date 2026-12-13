@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ShadowQR — Expiring Link Shortener &amp; Instant QR Code Studio</title>
+  <meta name="description" content="Create self-destructing short links (4h–24h) and print-ready vector SVG or 1024px PNG QR codes instantly. Zero signup, edge-fast redirects, privacy first." />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <link rel="canonical" href="https://qr.shadowthakur.in/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ShadowQR" />
+  <meta property="og:title" content="ShadowQR — Expiring Link Shortener &amp; Instant QR Code Studio" />
+  <meta property="og:description" content="Create self-destructing short links (4h–24h) and print-ready vector SVG or 1024px PNG QR codes instantly. Zero signup, edge-fast redirects, privacy first." />
+  <meta property="og:url" content="https://qr.shadowthakur.in/" />
+  <meta property="og:image" content="https://qr.shadowthakur.in/og-shadowqr.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="ShadowQR Warm Ivory editorial interface preview showing an expiring short URL and scannable QR code" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ShadowQR — Expiring Link Shortener &amp; Instant QR Code Studio" />
+  <meta name="twitter:description" content="Create self-destructing short links (4h–24h) and print-ready vector SVG or 1024px PNG QR codes instantly. Zero signup, edge-fast redirects, privacy first." />
+  <meta name="twitter:image" content="https://qr.shadowthakur.in/og-shadowqr.png" />
+  <meta name="twitter:image:alt" content="ShadowQR Warm Ivory editorial interface preview showing an expiring short URL and scannable QR code" />
+
+  <link rel="stylesheet" href="./styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://qr.shadowthakur.in/#website",
+        "url": "https://qr.shadowthakur.in/",
+        "name": "ShadowQR",
+        "description": "Expiring Link Shortener & Instant QR Code Studio by Shivam Kumar Singh.",
+        "publisher": {
+          "@id": "https://shadowthakur.in/#person"
+        }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://shadowthakur.in/#person",
+        "name": "Shivam Kumar Singh",
+        "url": "https://shadowthakur.in/"
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://qr.shadowthakur.in/#webpage",
+        "url": "https://qr.shadowthakur.in/",
+        "name": "ShadowQR — Expiring Link Shortener & Instant QR Code Studio",
+        "description": "Create self-destructing short links (4h–24h) and print-ready vector SVG or 1024px PNG QR codes instantly. Zero signup, edge-fast redirects, privacy first.",
+        "isPartOf": {
+          "@id": "https://qr.shadowthakur.in/#website"
+        },
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": "https://qr.shadowthakur.in/og-shadowqr.png",
+          "width": 1200,
+          "height": 630
+        },
+        "speakable": {
+          "@type": "SpeakableSpecification",
+          "cssSelector": [
+            ".hero-title",
+            ".hero-lead",
+            ".faq-answer"
+          ]
+        }
+      },
+      {
+        "@type": ["WebApplication", "SoftwareApplication"],
+        "@id": "https://qr.shadowthakur.in/#app",
+        "name": "ShadowQR",
+        "url": "https://qr.shadowthakur.in/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript enabled for client-side SVG and PNG QR generation.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        },
+        "featureList": [
+          "Zero-signup expiring link shortening (4h, 6h, 12h, 24h)",
+          "Instant ISO/IEC 18004 QR code generation directly from short URLs",
+          "Vector SVG and high-resolution 1024px PNG downloads",
+          "Classic Ink on Ivory and Pure Black on White print contrast presets",
+          "Edge-fast HTTP 302 redirects via Netlify Edge Functions",
+          "SSRF and private-IP destination validation"
+        ],
+        "author": {
+          "@id": "https://shadowthakur.in/#person"
+        }
+      },
+      {
+        "@type": "HowTo",
+        "@id": "https://qr.shadowthakur.in/#howto",
+        "name": "How to create an expiring short link and QR code with ShadowQR",
+        "description": "Shorten any public URL with an automatic self-destruct timer and download a print-ready SVG or 1024px PNG QR code in three steps.",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Paste Destination URL",
+            "text": "Enter or paste any public http:// or https:// web address into the studio input. Localhost, private IPs, and unsafe schemes are automatically rejected."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Set Self-Destruct Window",
+            "text": "Choose whether your short link should remain active for 4h, 6h, 12h, or 24h before automatically expiring."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Share Short Link or Print QR",
+            "text": "Copy the generated short URL in one click, pick Classic Ink on Ivory or Pure Black on White, and download a crisp vector SVG or 1024px PNG."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://qr.shadowthakur.in/#faq-schema",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does automatic link expiration work on ShadowQR?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every auto-expiring short link is stored with a strict UTC expiration timestamp (4h, 6h, 12h, or 24h from creation). Once that window passes, the Netlify Edge redirect checks the timestamp and stops forwarding traffic immediately."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are the generated SVG and 1024px PNG QR codes ready for print?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. This temporary QR code generator encodes the compact short URL into an ISO/IEC 18004 matrix with Error Correction Level M and a 4-module quiet zone. You can export a vector SVG QR code without signup or a pixel-exact 1024px PNG, and switch to Pure Black on White for commercial printing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need an account or login to shorten links?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Anyone can use this self-destructing URL shortener for up to 20 links per hour per IP address with zero signup, cookies, or tracking dashboards. Only optional permanent custom slugs require the administrator PIN."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens when someone opens or scans an expired link?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Visitors see a clean ShadowQR HTTP 410 Link Expired notice instead of a broken redirect or third-party ad page, ensuring stale shared links never forward silently after their window ends."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does ShadowQR show interstitial ads or inject tracking scripts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Never. Active short links issue a direct HTTP 302 redirect straight to your destination URL at the edge without interstitial delays, retargeting pixels, or ad banners."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which destination URLs are blocked for safety?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "To prevent SSRF and phishing abuse, ShadowQR allows only public http:// and https:// URLs and blocks localhost, private IPv4/IPv6 ranges, cloud metadata addresses, embedded credentials, javascript:/data: URIs, and recursive ShadowQR domains."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-studio">Skip to studio</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <svg class="brand-mark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor" />
+          <rect x="4" y="4" width="4" height="4" fill="#FAF8F5" />
+          <rect x="14" y="2" width="8" height="8" rx="1.5" fill="currentColor" />
+          <rect x="16" y="4" width="4" height="4" fill="#FAF8F5" />
+          <rect x="2" y="14" width="8" height="8" rx="1.5" fill="currentColor" />
+          <rect x="4" y="16" width="4" height="4" fill="#FAF8F5" />
+          <rect x="14" y="14" width="3.5" height="3.5" fill="#9A5B34" />
+          <rect x="18.5" y="18.5" width="3.5" height="3.5" fill="currentColor" />
+        </svg>
+        <span class="brand-name">ShadowQR</span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#compare">Compare</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <a class="byline-link" href="https://shadowthakur.in/" target="_blank" rel="noopener noreferrer">By shadowthakur.in</a>
+    </div>
+  </header>
+
+  <main id="main-studio" class="page-shell">
+    <!-- Legacy #r= and ?u= stateless redirect compatibility -->
+    <section class="redirect-card" id="redirect-card" hidden aria-live="polite">
+      <p class="redirect-kicker">Legacy Redirect</p>
+      <h2 class="redirect-title">Opening <span id="redirect-host"></span></h2>
+      <p class="redirect-target" id="redirect-target"></p>
+      <div class="redirect-progress" aria-hidden="true"><span id="redirect-bar"></span></div>
+      <p class="redirect-status" id="redirect-countdown">Redirecting automatically...</p>
+      <div class="redirect-actions">
+        <a class="btn-primary btn-inline" id="redirect-go" href="https://shadowthakur.in/" rel="noopener noreferrer">Continue now</a>
+        <button type="button" class="btn-secondary" id="redirect-cancel">Cancel &amp; open studio</button>
+      </div>
+    </section>
+
+    <!-- Section 1: Hero & Interactive Studio Workspace -->
+    <section class="hero-studio" aria-labelledby="hero-heading">
+      <header class="hero-header">
+        <h1 id="hero-heading" class="hero-title">Expiring Link Shortener &amp; Instant QR Code Studio</h1>
+        <p class="hero-lead">Shorten public links with automatic 4h–24h self-destruction and stamp print-ready vector SVG or 1024px PNG QR codes in seconds, with zero signup.</p>
+        <ul class="trust-pills" aria-label="Core capabilities">
+          <li>Zero Signup</li>
+          <li>4h–24h Auto-Expiry</li>
+          <li>Vector SVG + 1024px PNG</li>
+          <li>Edge-Fast Redirects</li>
+        </ul>
+      </header>
+
+      <div class="studio-card">
+        <form id="shorten-form" class="studio-form" novalidate>
+          <div class="field-group">
+            <label for="url-input" class="field-label">Destination URL</label>
+            <div class="url-input-wrap">
+              <input
+                id="url-input"
+                name="target_url"
+                type="url"
+                inputmode="url"
+                autocomplete="url"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="go"
+                placeholder="https://example.com/your-link"
+                required
+                aria-invalid="false"
+                data-error="url-error"
+              />
+              <button
+                type="button"
+                id="url-action-btn"
+                class="input-action-btn"
+                aria-label="Paste URL from clipboard"
+              >
+                <svg id="url-action-icon-paste" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="12" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <svg id="url-action-icon-clear" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+                <span id="url-action-text">Paste</span>
+              </button>
+            </div>
+            <p id="url-error" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="expiry-block">
+            <div class="expiry-header">
+              <span class="field-label" id="expiry-group-label">Self-destruct window</span>
+              <button
+                type="button"
+                id="admin-toggle-btn"
+                class="admin-toggle"
+                aria-expanded="false"
+                aria-controls="admin-panel"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" />
+                  <path d="m21 2-9.6 9.6" />
+                  <circle cx="7.5" cy="15.5" r="5.5" />
+                </svg>
+                <span>Admin</span>
+              </button>
+            </div>
+
+            <fieldset class="expiry-segmented" aria-labelledby="expiry-group-label">
+              <legend class="visually-hidden">Link expiration duration</legend>
+              <label class="segment">
+                <input type="radio" name="expiry" value="4h" />
+                <span>4h</span>
+              </label>
+              <label class="segment">
+                <input type="radio" name="expiry" value="6h" />
+                <span>6h</span>
+              </label>
+              <label class="segment">
+                <input type="radio" name="expiry" value="12h" />
+                <span>12h</span>
+              </label>
+              <label class="segment">
+                <input type="radio" name="expiry" value="24h" checked />
+                <span>24h</span>
+              </label>
+              <label class="segment segment--admin" id="permanent-segment" hidden>
+                <input type="radio" name="expiry" value="permanent" id="expiry-permanent" disabled />
+                <span>Permanent</span>
+              </label>
+            </fieldset>
+          </div>
+
+          <div id="admin-panel" class="admin-panel" hidden>
+            <div class="admin-grid">
+              <div class="field-group">
+                <label for="admin-pin" class="field-label field-label--compact">Admin PIN</label>
+                <input
+                  id="admin-pin"
+                  name="admin_pin"
+                  type="password"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  placeholder="Enter PIN"
+                  disabled
+                />
+              </div>
+              <div class="field-group">
+                <label for="custom-slug" class="field-label field-label--compact">Custom Slug</label>
+                <input
+                  id="custom-slug"
+                  name="custom_slug"
+                  type="text"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  maxlength="32"
+                  pattern="[A-Za-z0-9_-]{2,32}"
+                  placeholder="optional-slug"
+                  aria-describedby="slug-hint"
+                  disabled
+                />
+              </div>
+            </div>
+            <p id="slug-hint" class="admin-hint">Optional custom path: 2 to 32 letters, numbers, hyphens, or underscores.</p>
+          </div>
+
+          <div class="submit-wrap">
+            <button type="submit" id="submit-btn" class="btn-primary">
+              <span id="submit-spinner" class="btn-spinner" aria-hidden="true" hidden></span>
+              <span id="submit-label">Shorten &amp; Generate QR</span>
+            </button>
+            <p id="form-error" class="field-error" role="alert" hidden></p>
+          </div>
+        </form>
+
+        <section id="result-stage" class="result-stage" hidden aria-live="polite" aria-label="Generated short link and QR code">
+          <div class="result-grid">
+            <div class="result-details">
+              <div class="result-meta">
+                <span class="expiry-badge" id="result-expiry-badge">Expires in 24h</span>
+                <span class="countdown-readout" id="result-countdown"></span>
+              </div>
+
+              <div class="short-link-box">
+                <a id="result-short-url" class="short-url-text" href="#" target="_blank" rel="noopener noreferrer"></a>
+                <button type="button" id="copy-btn" class="btn-copy">
+                  <svg id="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <svg id="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  <span id="copy-label">Copy</span>
+                </button>
+              </div>
+
+              <p class="result-destination" id="result-destination"></p>
+
+              <div class="contrast-row">
+                <span class="contrast-label" id="contrast-label">QR Contrast</span>
+                <div class="contrast-switch" role="group" aria-labelledby="contrast-label">
+                  <button type="button" class="contrast-pill is-active" data-qr-theme="ivory" aria-pressed="true">Classic Ink on Ivory</button>
+                  <button type="button" class="contrast-pill" data-qr-theme="print" aria-pressed="false">Pure Black on White</button>
+                </div>
+              </div>
+
+              <div class="download-actions">
+                <button type="button" id="download-png-btn" class="btn-secondary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>Download PNG (1024px)</span>
+                </button>
+                <button type="button" id="download-svg-btn" class="btn-secondary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>Download SVG</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="qr-column">
+              <div class="qr-card" id="qr-host" data-theme="ivory" role="img" aria-label="Scannable QR code for your short URL"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Section 2: How It Works -->
+    <section class="content-section" id="how-it-works" aria-labelledby="how-heading">
+      <div class="section-head">
+        <h2 id="how-heading" class="section-title">How It Works</h2>
+        <p class="section-sub">Three direct steps from long destination URL to an expiring short link and print-grade QR matrix.</p>
+      </div>
+
+      <ol class="steps-grid">
+        <li class="editorial-card">
+          <span class="step-index">01</span>
+          <h3>Paste Destination URL</h3>
+          <p>Drop in any public <code>http://</code> or <code>https://</code> address. Private IPs, localhost, and unsafe URI schemes are blocked automatically.</p>
+        </li>
+        <li class="editorial-card">
+          <span class="step-index">02</span>
+          <h3>Set Self-Destruct Window</h3>
+          <p>Pick a 4h, 6h, 12h, or 24h lifetime. Your short slug is stored in Supabase and automatically stops redirecting once the window closes.</p>
+        </li>
+        <li class="editorial-card">
+          <span class="step-index">03</span>
+          <h3>Share Short Link or Print QR</h3>
+          <p>Copy the compact short link or download a crisp vector SVG or 1024px PNG tuned for screens, signage, and physical print.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Section 3: Use Cases & Editorial Comparison -->
+    <section class="content-section" id="compare" aria-labelledby="compare-heading">
+      <div class="section-head">
+        <h2 id="compare-heading" class="section-title">Why Self-Destructing Links &amp; QR Codes</h2>
+        <p class="section-sub">Purpose-built for temporary shares and physical print materials that should not track users or linger indefinitely.</p>
+      </div>
+
+      <div class="usecase-grid">
+        <article class="editorial-card">
+          <h3>Event &amp; Wi-Fi / Menu QR Codes</h3>
+          <p>Use ShadowQR as a temporary QR code generator for table tents, conference slides, or guest Wi-Fi cards with 12h or 24h codes that retire automatically once the event ends.</p>
+        </article>
+        <article class="editorial-card">
+          <h3>Time-Sensitive File &amp; Payment Links</h3>
+          <p>Share invoices, review builds, or temporary drive folders using an auto-expiring short link with a 4h or 6h window so old URLs cannot be reopened days later.</p>
+        </article>
+        <article class="editorial-card">
+          <h3>Clean Bio &amp; Temporary Shares</h3>
+          <p>Turn unwieldy campaign URLs into clean links with a self-destructing URL shortener and export a vector SVG QR code without signup or visitor retargeting pixels.</p>
+        </article>
+      </div>
+
+      <div class="table-wrap" role="region" aria-label="ShadowQR comparison with traditional link shorteners">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Capability</th>
+              <th scope="col" class="col-shadowqr">ShadowQR</th>
+              <th scope="col">Traditional Link Shorteners</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Account Friction</th>
+              <td class="col-shadowqr">Zero signup or login required</td>
+              <td>Account, email verification, and paywalls</td>
+            </tr>
+            <tr>
+              <th scope="row">Auto-Expiry Privacy</th>
+              <td class="col-shadowqr">Built-in 4h, 6h, 12h, and 24h self-destruct</td>
+              <td>Links persist indefinitely unless manually deleted</td>
+            </tr>
+            <tr>
+              <th scope="row">Vector SVG Export</th>
+              <td class="col-shadowqr">Free crisp-edge SVG + 1024px PNG</td>
+              <td>Often locked behind paid team tiers</td>
+            </tr>
+            <tr>
+              <th scope="row">Ad / Tracker Bloat</th>
+              <td class="col-shadowqr">Zero interstitial ads, cookies, or pixels</td>
+              <td>Cookie prompts, analytics wrappers, or ad delays</td>
+            </tr>
+            <tr>
+              <th scope="row">Redirect Speed</th>
+              <td class="col-shadowqr">Direct edge HTTP 302 worldwide</td>
+              <td>Centralized origin lookup and tracking hops</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4: FAQ Accordion -->
+    <section class="content-section" id="faq" aria-labelledby="faq-heading">
+      <div class="section-head">
+        <h2 id="faq-heading" class="section-title">Frequently Asked Questions</h2>
+        <p class="section-sub">Direct answers about link expiration, print QR fidelity, privacy, and URL validation.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>How does automatic link expiration work on ShadowQR?</summary>
+          <p class="faq-answer">Every auto-expiring short link is stored with a strict UTC expiration timestamp (4h, 6h, 12h, or 24h from creation). Once that window passes, the Netlify Edge redirect checks the timestamp and stops forwarding traffic immediately.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are the generated SVG and 1024px PNG QR codes ready for print?</summary>
+          <p class="faq-answer">Yes. This temporary QR code generator encodes the compact short URL into an ISO/IEC 18004 matrix with Error Correction Level M and a 4-module quiet zone. You can export a vector SVG QR code without signup or a pixel-exact 1024px PNG, and switch to Pure Black on White for commercial printing.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Do I need an account or login to shorten links?</summary>
+          <p class="faq-answer">No. Anyone can use this self-destructing URL shortener for up to 20 links per hour per IP address with zero signup, cookies, or tracking dashboards. Only optional permanent custom slugs require the administrator PIN.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What happens when someone opens or scans an expired link?</summary>
+          <p class="faq-answer">Visitors see a clean ShadowQR HTTP 410 Link Expired notice instead of a broken redirect or third-party ad page, ensuring stale shared links never forward silently after their window ends.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does ShadowQR show interstitial ads or inject tracking scripts?</summary>
+          <p class="faq-answer">Never. Active short links issue a direct HTTP 302 redirect straight to your destination URL at the edge without interstitial delays, retargeting pixels, or ad banners.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Which destination URLs are blocked for safety?</summary>
+          <p class="faq-answer">To prevent SSRF and phishing abuse, ShadowQR allows only public http:// and https:// URLs and blocks localhost, private IPv4/IPv6 ranges, cloud metadata addresses, embedded credentials, javascript:/data: URIs, and recursive ShadowQR domains.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-credit">
+        Built by <a class="footer-link footer-link--strong" href="https://shadowthakur.in/" target="_blank" rel="noopener noreferrer">Shivam Kumar Singh · shadowthakur.in</a>
+      </span>
+      <div class="footer-actions">
+        <button type="button" id="terms-btn" class="footer-btn" command="show-modal" commandfor="terms-dialog">Terms of Use</button>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a class="footer-link" href="mailto:abuse@shadowthakur.in?subject=ShadowQR%20Abuse%20Report">Report Abuse</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="terms-dialog" class="terms-dialog" closedby="any" aria-labelledby="terms-title">
+    <div class="terms-shell">
+      <div class="terms-head">
+        <h1 id="terms-title" class="terms-title">Terms of Use</h1>
+        <form method="dialog">
+          <button type="submit" class="dialog-close" aria-label="Close terms dialog" autofocus>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </form>
+      </div>
+      <div class="terms-body">
+        <p>ShadowQR creates temporary short links and QR codes for public <code>http://</code> and <code>https://</code> destinations.</p>
+        <ul>
+          <li><strong>Automatic expiration:</strong> Public links expire automatically after 4, 6, 12, or 24 hours. Expired links return an unavailable notice.</li>
+          <li><strong>Acceptable use:</strong> Do not shorten links to malware, phishing pages, illegal content, or local/private network addresses.</li>
+          <li><strong>Rate limits:</strong> Public creation is limited to 20 links per hour per IP address to prevent abuse.</li>
+          <li><strong>No warranty:</strong> Service is provided as-is without uptime or permanence guarantees for public links.</li>
+        </ul>
+      </div>
+      <div class="terms-foot">
+        <a class="footer-link" href="mailto:abuse@shadowthakur.in?subject=ShadowQR%20Abuse%20Report">Report abuse via email</a>
+        <form method="dialog">
+          <button type="submit" class="btn-secondary">Close</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

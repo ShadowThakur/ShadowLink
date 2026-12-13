@@ -1,0 +1,27 @@
+# ShadowQR
+
+> Expiring Link Shortener & Instant QR Code Studio by Shivam Kumar Singh.
+
+- **Canonical URL:** https://qr.shadowthakur.in/
+- **Creator:** Shivam Kumar Singh (https://shadowthakur.in/)
+- **Category:** Free Web Utility (URL Shortener & QR Code Generator)
+
+## Core Capabilities
+
+- **Zero-Signup Self-Destructing URL Shortener:** Create an auto-expiring short link in one click with configurable `4h`, `6h`, `12h`, or `24h` lifetimes (default `24h`). No account, login, or API key required.
+- **Temporary QR Code Generator:** Automatically stamps an ISO/IEC 18004 (Error Correction Level M, 4-module quiet zone) QR matrix directly encoded with the shortened URL.
+- **Print-Ready Vector & High-DPI Exports:** Generate and download a vector SVG QR code without signup or a pixel-exact `1024px` PNG, with instant switching between Classic Ink on Ivory (`#1A1A18` on `#FAF8F5`) and Pure Black on White (`#000000` on `#FFFFFF`).
+- **Edge-Fast Redirects:** Active short links resolve via direct HTTP `302` redirects on Netlify Edge Functions backed by Supabase. Expired links return an HTTP `410` notice instead of redirecting.
+- **Legacy Compatibility:** Supports client-side resolution for legacy `#r=` and `?u=` stateless redirect URLs.
+
+## Security & Privacy
+
+- **No Tracking Cookies or Interstitial Ads:** Active redirects forward straight to the destination without retargeting pixels, cookie prompts, or interstitial delays.
+- **SSRF & Unsafe URL Filtering:** Only public `http://` and `https://` destinations are accepted. Requests targeting `localhost`, private/loopback/link-local IPv4 or IPv6 ranges, cloud metadata endpoints, embedded credentials, `javascript:`/`data:` URIs, or recursive ShadowQR domains are blocked at both client and edge layers.
+- **Abuse Prevention & Auto-Expiry Cleanup:** Public link creation is rate-limited to 20 links per hour per hashed IP address, and links automatically cease forwarding once their `expires_at` UTC timestamp passes.
+
+## Machine-Readable Endpoints
+
+- **Sitemap:** https://qr.shadowthakur.in/sitemap.xml
+- **Robots:** https://qr.shadowthakur.in/robots.txt
+- **Open Graph Preview:** https://qr.shadowthakur.in/og-shadowqr.png

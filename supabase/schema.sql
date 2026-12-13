@@ -1,0 +1,37 @@
+-- ShadowQR v2 Supabase Schema
+-- Run in the Supabase SQL Editor if setting up a fresh project.
+
+create table if not exists public.short_links (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  target_url text not null,
+  expires_at timestamptz null,
+  clicks bigint not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists short_links_slug_idx on public.short_links (slug);
+create index if not exists short_links_expires_at_idx on public.short_links (expires_at) where expires_at is not null;
+
+-- Atomic click counter RPC used by netlify/edge-functions/redirect.ts
+create or replace function public.increment_short_link_clicks(link_slug text)
+returns void
+language sql
+security definer
+as $$
+  update public.short_links
+  set clicks = clicks + 1
+  where slug = link_slug;
+$$;
+
+-- Optional distributed rate-limit table (20 links / hour per hashed IP)
+create table if not exists public.rate_limits (
+  id uuid primary key default gen_random_uuid(),
+  ip_hash text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists rate_limits_ip_created_idx on public.rate_limits (ip_hash, created_at desc);
+
+alter table public.short_links enable row level security;
+alter table public.rate_limits enable row level security;

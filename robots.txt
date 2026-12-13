@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+
+Sitemap: https://qr.shadowthakur.in/sitemap.xml
