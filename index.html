@@ -90,7 +90,7 @@
           "Instant in-browser QR code generation for URLs, Wi-Fi payloads, and plain text with zero server calls",
           "Vector SVG and high-resolution 1024px PNG downloads",
           "Classic Ink on Ivory and Pure Black on White print contrast presets",
-          "Edge-fast HTTP 302 redirects via Netlify Edge Functions",
+          "5-second safety and ad-supported preview for public short links, plus instant HTTP 302 redirects for Admin permanent links",
           "SSRF and private-IP destination validation"
         ],
         "author": {
@@ -140,7 +140,7 @@
             "name": "What is the difference between Short Link + QR and Direct QR Only?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Short Link + QR creates a compact, expiring redirect link backed by Supabase and stamps a QR code pointing to that short URL. Direct QR Only works 100% client-side with zero database calls, encoding any URL, Wi-Fi string, or text directly into a live QR code."
+              "text": "Short Link + QR creates a compact, expiring redirect link backed by Supabase that shows a brief 5-second safety and ad-supported preview screen before forwarding (Admin permanent links redirect via instant HTTP 302). Direct QR Only works 100% client-side with zero database calls, encoding any URL, Wi-Fi string, or text directly into a live QR code."
             }
           },
           {
@@ -156,7 +156,7 @@
             "name": "Do I need an account or login to shorten links?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Anyone can use this self-destructing URL shortener for up to 20 links per hour per IP address with zero signup or account dashboards. Direct QR Only has no rate limit because it runs locally in your browser. The web studio may display lightweight, non-intrusive ads to keep the service free, while all redirects remain direct HTTP 302 forwards."
+              "text": "No. Anyone can use this self-destructing URL shortener for up to 20 links per hour per IP address with zero signup or account dashboards. Direct QR Only has no rate limit because it runs locally in your browser. Public short links show a brief 5-second safety and ad-supported preview screen before forwarding, keeping the service free."
             }
           },
           {
@@ -164,7 +164,7 @@
             "name": "What happens when someone opens or scans an expired link?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Visitors see a clean ShadowQR HTTP 410 Link Expired notice instead of a broken redirect or forced interstitial ad page, ensuring stale shared links never forward silently after their window ends."
+              "text": "Visitors see a clean ShadowQR HTTP 410 Link Expired notice instead of a broken redirect or forwarding to an expired destination, ensuring stale shared links never forward silently after their window ends."
             }
           },
           {
@@ -587,7 +587,7 @@
     <section class="content-section" id="compare" aria-labelledby="compare-heading">
       <div class="section-head">
         <h2 id="compare-heading" class="section-title">Why Self-Destructing Links &amp; Direct QR Codes</h2>
-        <p class="section-sub">Built for ephemeral links and offline QR payloads without accounts or forced redirect interstitials.</p>
+        <p class="section-sub">Built for ephemeral links and offline QR payloads without accounts or forced signup gates.</p>
       </div>
 
       <div class="usecase-grid">
@@ -601,7 +601,7 @@
         </article>
         <article class="editorial-card">
           <h3>Clean Bio &amp; Temporary Shares</h3>
-          <p>Turn unwieldy campaign URLs into clean links with a self-destructing URL shortener and export a vector SVG QR code without signup or forced redirect interstitials.</p>
+          <p>Turn unwieldy campaign URLs into clean links with a self-destructing URL shortener and export a vector SVG QR code without signup.</p>
         </article>
       </div>
 
@@ -637,8 +637,8 @@
             </tr>
             <tr>
               <th scope="row">Redirect Experience</th>
-              <td class="col-shadowqr">Direct HTTP 302 with zero interstitials or popups</td>
-              <td>Forced ad countdowns, popups, or wrapper delays</td>
+              <td class="col-shadowqr">5s destination safety preview (instant 302 for Admin permanent links)</td>
+              <td>Account walls, trackers, or popup chains</td>
             </tr>
           </tbody>
         </table>
@@ -664,7 +664,7 @@
         </details>
         <details class="faq-item">
           <summary>What is the difference between Short Link + QR and Direct QR Only?</summary>
-          <p class="faq-answer">Short Link + QR creates a compact, expiring redirect link backed by Supabase and stamps a QR code pointing to that short URL. Direct QR Only works 100% client-side with zero database calls, encoding any URL, Wi-Fi string, or text directly into a live QR code.</p>
+          <p class="faq-answer">Short Link + QR creates a compact, expiring redirect link backed by Supabase that shows a brief 5-second safety and ad-supported preview screen before forwarding (Admin permanent links redirect via instant HTTP 302). Direct QR Only works 100% client-side with zero database calls, encoding any URL, Wi-Fi string, or text directly into a live QR code.</p>
         </details>
         <details class="faq-item">
           <summary>Are the generated SVG and 1024px PNG QR codes ready for print?</summary>
@@ -672,11 +672,11 @@
         </details>
         <details class="faq-item">
           <summary>Do I need an account or login to shorten links?</summary>
-          <p class="faq-answer">No. Anyone can use this self-destructing URL shortener for up to 20 links per hour per IP address with zero signup or account dashboards. Direct QR Only has no rate limit because it runs locally in your browser. The web studio may display lightweight, non-intrusive ads to keep the service free, while all redirects remain direct HTTP 302 forwards.</p>
+          <p class="faq-answer">No. Anyone can use this self-destructing URL shortener for up to 20 links per hour per IP address with zero signup or account dashboards. Direct QR Only has no rate limit because it runs locally in your browser. Public short links show a brief 5-second safety and ad-supported preview screen before forwarding, keeping the service free.</p>
         </details>
         <details class="faq-item">
           <summary>What happens when someone opens or scans an expired link?</summary>
-          <p class="faq-answer">Visitors see a clean ShadowQR HTTP 410 Link Expired notice instead of a broken redirect or forced interstitial ad page, ensuring stale shared links never forward silently after their window ends.</p>
+          <p class="faq-answer">Visitors see a clean ShadowQR HTTP 410 Link Expired notice instead of a broken redirect or forwarding to an expired destination, ensuring stale shared links never forward silently after their window ends.</p>
         </details>
         <details class="faq-item">
           <summary>Which destination URLs are blocked for safety?</summary>
@@ -717,7 +717,7 @@
         <ul>
           <li><strong>Automatic expiration:</strong> Public short links expire automatically after 4, 6, 12, or 24 hours. Expired links return an unavailable notice.</li>
           <li><strong>Direct QR mode:</strong> Payloads entered in Direct QR Only are encoded locally in browser memory without transmission or storage.</li>
-          <li><strong>Redirects &amp; advertising:</strong> Shortened links perform direct HTTP 302 redirects without forced interstitial ad pages or popups. The web studio may display lightweight, non-intrusive ads to support free hosting.</li>
+          <li><strong>Redirects &amp; advertising:</strong> Public short links display a 5-second destination safety and ad-supported preview page before forwarding, while Admin permanent links perform instant HTTP 302 redirects. The web studio may also show lightweight, non-intrusive display ads to support free hosting.</li>
           <li><strong>Acceptable use:</strong> Do not shorten links to malware, phishing pages, illegal content, or local/private network addresses.</li>
           <li><strong>Rate limits:</strong> Public link shortening is limited to 20 links per hour per IP address to prevent abuse.</li>
         </ul>

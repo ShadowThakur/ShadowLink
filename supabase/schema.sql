@@ -6,6 +6,7 @@ create table if not exists public.short_links (
   slug text not null unique,
   target_url text not null,
   expires_at timestamptz null,
+  is_permanent boolean not null default false,
   clicks bigint not null default 0,
   created_at timestamptz not null default now()
 );

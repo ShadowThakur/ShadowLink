@@ -219,12 +219,20 @@ export default async function handler(request: Request, context: Context): Promi
     }
   }
 
+  const isPermanent = rawExpiry === "permanent";
   const maxAttempts = rawCustomSlug ? 1 : 5;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const slug = rawCustomSlug || generateSlug(6);
     if (!rawCustomSlug && isReservedSlug(slug)) continue;
 
-    const insertRes = await fetch(`${supabaseUrl}/rest/v1/short_links`, {
+    const baseRow = {
+      slug,
+      target_url: urlCheck.url,
+      expires_at: expiresAt,
+      clicks: 0,
+    };
+
+    let insertRes = await fetch(`${supabaseUrl}/rest/v1/short_links`, {
       method: "POST",
       headers: {
         apikey: serviceKey,
@@ -232,13 +240,24 @@ export default async function handler(request: Request, context: Context): Promi
         "Content-Type": "application/json",
         Prefer: "return=representation",
       },
-      body: JSON.stringify({
-        slug,
-        target_url: urlCheck.url,
-        expires_at: expiresAt,
-        clicks: 0,
-      }),
+      body: JSON.stringify({ ...baseRow, is_permanent: isPermanent }),
     });
+
+    let errText = insertRes.ok ? "" : await insertRes.text();
+    // Backward compatibility if Supabase short_links does not yet have is_permanent column
+    if (!insertRes.ok && insertRes.status === 400 && errText.includes("is_permanent")) {
+      insertRes = await fetch(`${supabaseUrl}/rest/v1/short_links`, {
+        method: "POST",
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify(baseRow),
+      });
+      errText = insertRes.ok ? "" : await insertRes.text();
+    }
 
     if (insertRes.ok) {
       const shortUrl = `${reqUrl.origin}/${slug}`;
@@ -249,13 +268,13 @@ export default async function handler(request: Request, context: Context): Promi
           target_url: urlCheck.url,
           expires_at: expiresAt,
           expiry: rawExpiry,
+          is_permanent: isPermanent,
         },
         201,
         rateHeaders,
       );
     }
 
-    const errText = await insertRes.text();
     const isConflict = insertRes.status === 409 || errText.includes("23505");
     if (isConflict) {
       if (rawCustomSlug) {

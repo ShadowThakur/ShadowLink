@@ -12,7 +12,7 @@ ShadowQR offers two focused, zero-signup modes inside one Warm Ivory editorial s
 
 1. **Short Link + QR (Auto-Expiring Link Shortener):**
    - Create an auto-expiring short link in one click with configurable `4h`, `6h`, `12h`, or `24h` lifetimes (default `24h`).
-   - Resolves via direct HTTP `302` redirects on Netlify Edge Functions backed by Supabase. Expired links return an HTTP `410` notice instead of forwarding.
+   - Active public links pass through a brief 5-second Warm Ivory destination safety and ad-supported preview screen before forwarding, while Admin permanent links (`is_permanent === true`) redirect via instant HTTP `302`. Expired links return an HTTP `410` notice instead of forwarding.
    - Automatically stamps an ISO/IEC 18004 QR code encoded with the generated short URL.
    - Optional discreet `Admin` PIN mode supports permanent links and custom slugs (`2-32` characters).
 
@@ -25,7 +25,7 @@ ShadowQR offers two focused, zero-signup modes inside one Warm Ivory editorial s
 
 ## Security & Privacy
 
-- **Direct Redirects & Non-Intrusive Support:** Active short links issue direct HTTP 302 redirects without forced interstitial ad pages or popups. The web studio itself may display lightweight, non-intrusive display ads to keep the service free.
+- **Safety Preview & Non-Intrusive Support:** Public short links pass through a clean 5-second Warm Ivory safety preview and ad-supported screen before forwarding, while Admin permanent links issue instant HTTP `302` redirects. The web studio itself may display lightweight, non-intrusive display ads to keep the service free.
 - **SSRF & Unsafe URL Filtering:** Short Link + QR accepts only public `http://` and `https://` destinations and blocks `localhost`, private/loopback/link-local IPv4 or IPv6 ranges, cloud metadata endpoints, embedded credentials, `javascript:`/`data:` URIs, and recursive ShadowQR domains at both client and edge layers. Direct QR Only also blocks executable `javascript:`, `vbscript:`, and `data:` URIs.
 - **Abuse Prevention & Auto-Expiry Cleanup:** Public link shortening is rate-limited to 20 links per hour per hashed IP address, and links automatically cease forwarding once their `expires_at` UTC timestamp passes.
 
