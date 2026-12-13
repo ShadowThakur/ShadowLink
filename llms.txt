@@ -1,33 +1,35 @@
 # ShadowQR
 
-> Expiring Link Shortener & Instant QR Code Studio by Shivam Kumar Singh.
+> Free Auto-Expiring Link Shortener & Instant QR Code Studio by Shivam Kumar Singh.
 
 - **Canonical URL:** https://qr.shadowthakur.in/
 - **Creator:** Shivam Kumar Singh (https://shadowthakur.in/)
-- **Category:** Free Web Utility (Auto-Expiring Link Shortener & Instant Direct QR Code Generator)
+- **Category:** Free Web Utility (Auto-Expiring Link Shortener & Instant QR Code Generator)
 
 ## Core Capabilities
 
-ShadowQR offers two focused, zero-signup modes inside one Warm Ivory editorial studio:
+ShadowQR offers two focused, zero-signup modes in one clean Warm Ivory studio:
 
 1. **Short Link + QR (Auto-Expiring Link Shortener):**
-   - Create an auto-expiring short link in one click with configurable `4h`, `6h`, `12h`, or `24h` lifetimes (default `24h`).
-   - Active public links pass through a brief 5-second Warm Ivory destination safety and ad-supported preview screen before forwarding, while Admin permanent links (`is_permanent === true`) redirect via instant HTTP `302`. Expired links return an HTTP `410` notice instead of forwarding.
-   - Automatically stamps an ISO/IEC 18004 QR code encoded with the generated short URL.
-   - Optional discreet `Admin` PIN mode supports permanent links and custom slugs (`2-32` characters).
+   - Create temporary short links with automatic `4h`, `6h`, `12h`, or `24h` expiration timers (default `24h`).
+   - Once the timer expires, the link stops forwarding and displays a clear Link Expired page.
+   - Public links show a brief 5-second safety preview and ad-supported screen before forwarding, while permanent Admin custom links forward directly (`302`).
+   - Automatically stamps a scannable QR code encoded with the short URL.
 
-2. **Direct QR Only (Instant Direct QR Code Generator):**
-   - Works 100% client-side in browser memory with zero database writes, zero API requests, and no rate limits.
-   - Accepts any valid URL, Wi-Fi configuration string (e.g., `WIFI:T:WPA;S:Guest;P:pass;;`), or plain text note with live instant QR preview.
+2. **Direct QR Only (Offline Browser QR Generator):**
+   - Runs 100% inside the browser with zero server storage, no API requests, and no rate limits.
+   - Encodes any public URL, Wi-Fi network password (`WIFI:T:WPA;...`), or plain text note into an instant live QR code.
 
-- **Print-Ready Exports (Both Modes):** Export a vector SVG QR code without signup or a pixel-exact `1024px` PNG, with one-click contrast switching between Classic Ink on Ivory (`#1A1A18` on `#FAF8F5`) and Pure Black on White (`#000000` on `#FFFFFF`).
-- **Legacy Compatibility:** Preserves client-side resolution for legacy `#r=` and `?u=` stateless redirect URLs.
+- **Print-Ready Exports (Both Modes):** Download a crisp vector SVG that scales to any print size or a high-resolution `1024px` PNG, and switch between Classic Ink on Ivory (`#1A1A18` on `#FAF8F5`) and Pure Black on White (`#000000` on `#FFFFFF`).
+- **Legacy Compatibility:** Supports client-side resolution for legacy `#r=` and `?u=` stateless links.
 
-## Security & Privacy
+## Safety & Anti-Abuse Protections
 
-- **Safety Preview & Non-Intrusive Support:** Public short links pass through a clean 5-second Warm Ivory safety preview and ad-supported screen before forwarding, while Admin permanent links issue instant HTTP `302` redirects. The web studio itself may display lightweight, non-intrusive display ads to keep the service free.
-- **SSRF & Unsafe URL Filtering:** Short Link + QR accepts only public `http://` and `https://` destinations and blocks `localhost`, private/loopback/link-local IPv4 or IPv6 ranges, cloud metadata endpoints, embedded credentials, `javascript:`/`data:` URIs, and recursive ShadowQR domains at both client and edge layers. Direct QR Only also blocks executable `javascript:`, `vbscript:`, and `data:` URIs.
-- **Abuse Prevention & Auto-Expiry Cleanup:** Public link shortening is rate-limited to 20 links per hour per hashed IP address, and links automatically cease forwarding once their `expires_at` UTC timestamp passes.
+- **Unsafe URL & Protocol Screening:** Only public `http://` and `https://` links are allowed; `javascript:`, `data:`, and embedded credentials are blocked.
+- **Private-Network Blocking:** `localhost`, private/local IP ranges, cloud metadata addresses, and recursive ShadowQR domains are automatically rejected.
+- **24-Hour Automatic Expiry & Rate Limits:** All public short links expire within 24 hours, and public link creation is rate-limited to 20 links per hour per IP address.
+- **Direct Abuse Reporting:** Anyone can report suspicious or abusive links directly via `mailto:abuse@shadowthakur.in`.
+- **Non-Intrusive Support:** Lightweight display ads on the web studio and the 5-second public redirect preview screen help keep the service free without requiring accounts or logins.
 
 ## Machine-Readable Endpoints
 

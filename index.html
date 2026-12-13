@@ -129,10 +129,10 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "How does automatic link expiration work on ShadowQR?",
+            "name": "How do auto-expiring short links work on ShadowQR?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Every auto-expiring short link created in Short Link + QR mode is stored with a strict UTC expiration timestamp (4h, 6h, 12h, or 24h from creation). Once that window passes, the Netlify Edge redirect checks the timestamp and stops forwarding traffic immediately."
+              "text": "Choose a 4h, 6h, 12h, or 24h timer when creating your short link. Once that time runs out, the link expires automatically and stops forwarding visitors."
             }
           },
           {
@@ -140,23 +140,23 @@
             "name": "What is the difference between Short Link + QR and Direct QR Only?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Short Link + QR creates a compact, expiring redirect link backed by Supabase that shows a brief 5-second safety and ad-supported preview screen before forwarding (Admin permanent links redirect via instant HTTP 302). Direct QR Only works 100% client-side with zero database calls, encoding any URL, Wi-Fi string, or text directly into a live QR code."
+              "text": "Short Link + QR creates a temporary, auto-expiring short link paired with a QR code. Direct QR Only runs completely inside your browser with no server storage, turning any URL, Wi-Fi password, or text note into an instant QR code."
             }
           },
           {
             "@type": "Question",
-            "name": "Are the generated SVG and 1024px PNG QR codes ready for print?",
+            "name": "Are the SVG and PNG QR codes high quality enough for printing?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Both modes of this temporary QR code generator encode an ISO/IEC 18004 matrix with a 4-module quiet zone. You can export a vector SVG QR code without signup or a pixel-exact 1024px PNG, and switch to Pure Black on White for commercial printing."
+              "text": "Yes. You can download a crisp vector SVG that scales to any poster or banner size without losing sharpness, or a high-resolution 1024px PNG—and switch to Pure Black on White for commercial print."
             }
           },
           {
             "@type": "Question",
-            "name": "Do I need an account or login to shorten links?",
+            "name": "Is ShadowQR free to use without creating an account?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Anyone can use this self-destructing URL shortener for up to 20 links per hour per IP address with zero signup or account dashboards. Direct QR Only has no rate limit because it runs locally in your browser. Public short links show a brief 5-second safety and ad-supported preview screen before forwarding, keeping the service free."
+              "text": "Yes. Anyone can shorten up to 20 links per hour or generate unlimited direct QR codes with zero signup, and lightweight ads help keep the tool free."
             }
           },
           {
@@ -164,15 +164,15 @@
             "name": "What happens when someone opens or scans an expired link?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Visitors see a clean ShadowQR HTTP 410 Link Expired notice instead of a broken redirect or forwarding to an expired destination, ensuring stale shared links never forward silently after their window ends."
+              "text": "Visitors see a clear Link Expired page letting them know the temporary link is no longer active, instead of being forwarded to an old destination or hitting a broken error."
             }
           },
           {
             "@type": "Question",
-            "name": "Which destination URLs are blocked for safety?",
+            "name": "How does ShadowQR block spam and prevent link misuse?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "To prevent SSRF and phishing abuse in Short Link + QR mode, ShadowQR allows only public http:// and https:// URLs and blocks localhost, private IPv4/IPv6 ranges, cloud metadata addresses, embedded credentials, javascript:/data: URIs, and recursive ShadowQR domains."
+              "text": "Every shortened URL is screened to block unsafe protocols and private or local network addresses, all public links expire automatically within 24 hours, creation is rate-limited per IP, and anyone can report abuse directly via email."
             }
           }
         ]
@@ -586,59 +586,59 @@
     <!-- Section 3: Use Cases & Editorial Comparison -->
     <section class="content-section" id="compare" aria-labelledby="compare-heading">
       <div class="section-head">
-        <h2 id="compare-heading" class="section-title">Why Self-Destructing Links &amp; Direct QR Codes</h2>
-        <p class="section-sub">Built for ephemeral links and offline QR payloads without accounts or forced signup gates.</p>
+        <h2 id="compare-heading" class="section-title">Where Temporary Links &amp; Instant QR Codes Help Most</h2>
+        <p class="section-sub">Share sensitive links that expire automatically, or create scannable QR codes in seconds without creating an account.</p>
       </div>
 
       <div class="usecase-grid">
         <article class="editorial-card">
-          <h3>Event &amp; Wi-Fi / Menu QR Codes</h3>
-          <p>Use ShadowQR as a temporary QR code generator for table tents, conference slides, or switch to Direct QR Only to encode guest Wi-Fi credentials offline with zero database calls.</p>
+          <h3>Events, Cafes &amp; Guest Wi-Fi</h3>
+          <p>Create a temporary QR code for wedding invites, event schedules, or restaurant menus—or use Direct QR Only to turn your Wi-Fi password into a scannable card that works even without internet.</p>
         </article>
         <article class="editorial-card">
-          <h3>Time-Sensitive File &amp; Payment Links</h3>
-          <p>Share invoices, review builds, or temporary drive folders using an auto-expiring short link with a 4h or 6h window so old URLs cannot be reopened days later.</p>
+          <h3>Invoices, Client Files &amp; Project Previews</h3>
+          <p>Share payment links, Google Drive folders, or draft designs with a 4h or 6h auto-expiring short link, so private links close automatically once the review is done.</p>
         </article>
         <article class="editorial-card">
-          <h3>Clean Bio &amp; Temporary Shares</h3>
-          <p>Turn unwieldy campaign URLs into clean links with a self-destructing URL shortener and export a vector SVG QR code without signup.</p>
+          <h3>Resumes, Social Bios &amp; Quick Shares</h3>
+          <p>Turn long URLs into clean short links and download a crisp vector SVG or high-resolution PNG QR code for business cards, posters, or social bios—with zero signup.</p>
         </article>
       </div>
 
-      <div class="table-wrap" role="region" aria-label="ShadowQR comparison with traditional link shorteners">
+      <div class="table-wrap" role="region" aria-label="ShadowQR comparison with standard link shorteners">
         <table class="compare-table">
           <thead>
             <tr>
-              <th scope="col">Capability</th>
+              <th scope="col">Feature</th>
               <th scope="col" class="col-shadowqr">ShadowQR</th>
-              <th scope="col">Traditional Link Shorteners</th>
+              <th scope="col">Standard Link Shorteners</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Account Friction</th>
+              <th scope="row">Account &amp; Login</th>
               <td class="col-shadowqr">Zero signup or login required</td>
               <td>Account, email verification, and paywalls</td>
             </tr>
             <tr>
-              <th scope="row">Auto-Expiry Privacy</th>
-              <td class="col-shadowqr">Built-in 4h, 6h, 12h, and 24h self-destruct</td>
-              <td>Links persist indefinitely unless manually deleted</td>
+              <th scope="row">Link Auto-Expiry</th>
+              <td class="col-shadowqr">Automatic 4h, 6h, 12h, or 24h expiry</td>
+              <td>Links stay active forever unless deleted</td>
             </tr>
             <tr>
-              <th scope="row">Offline Direct QR Mode</th>
-              <td class="col-shadowqr">Instant client-side URL, Wi-Fi &amp; text QR</td>
-              <td>Forces link creation or server round-trips</td>
+              <th scope="row">Offline Direct QR</th>
+              <td class="col-shadowqr">Instant browser QR for URLs, Wi-Fi, and text</td>
+              <td>Requires creating a tracked short link</td>
             </tr>
             <tr>
-              <th scope="row">Vector SVG Export</th>
-              <td class="col-shadowqr">Free crisp-edge SVG + 1024px PNG</td>
-              <td>Often locked behind paid team tiers</td>
+              <th scope="row">Print-Ready Exports</th>
+              <td class="col-shadowqr">Free crisp vector SVG and 1024px PNG</td>
+              <td>Often locked behind paid plans</td>
             </tr>
             <tr>
-              <th scope="row">Redirect Experience</th>
-              <td class="col-shadowqr">5s destination safety preview (instant 302 for Admin permanent links)</td>
-              <td>Account walls, trackers, or popup chains</td>
+              <th scope="row">Visitor Experience</th>
+              <td class="col-shadowqr">Brief 5-second safety preview before forwarding</td>
+              <td>Popup chains, tracking scripts, or login walls</td>
             </tr>
           </tbody>
         </table>
@@ -654,33 +654,33 @@
     <section class="content-section" id="faq" aria-labelledby="faq-heading">
       <div class="section-head">
         <h2 id="faq-heading" class="section-title">Frequently Asked Questions</h2>
-        <p class="section-sub">Direct answers about link expiration, Direct QR Only mode, print fidelity, and privacy.</p>
+        <p class="section-sub">Clear answers about expiring links, offline QR codes, print exports, and link safety.</p>
       </div>
 
       <div class="faq-list">
         <details class="faq-item" open>
-          <summary>How does automatic link expiration work on ShadowQR?</summary>
-          <p class="faq-answer">Every auto-expiring short link created in Short Link + QR mode is stored with a strict UTC expiration timestamp (4h, 6h, 12h, or 24h from creation). Once that window passes, the Netlify Edge redirect checks the timestamp and stops forwarding traffic immediately.</p>
+          <summary>How do auto-expiring short links work on ShadowQR?</summary>
+          <p class="faq-answer">Choose a 4h, 6h, 12h, or 24h timer when creating your short link. Once that time runs out, the link expires automatically and stops forwarding visitors.</p>
         </details>
         <details class="faq-item">
           <summary>What is the difference between Short Link + QR and Direct QR Only?</summary>
-          <p class="faq-answer">Short Link + QR creates a compact, expiring redirect link backed by Supabase that shows a brief 5-second safety and ad-supported preview screen before forwarding (Admin permanent links redirect via instant HTTP 302). Direct QR Only works 100% client-side with zero database calls, encoding any URL, Wi-Fi string, or text directly into a live QR code.</p>
+          <p class="faq-answer">Short Link + QR creates a temporary, auto-expiring short link paired with a QR code. Direct QR Only runs completely inside your browser with no server storage, turning any URL, Wi-Fi password, or text note into an instant QR code.</p>
         </details>
         <details class="faq-item">
-          <summary>Are the generated SVG and 1024px PNG QR codes ready for print?</summary>
-          <p class="faq-answer">Yes. Both modes of this temporary QR code generator encode an ISO/IEC 18004 matrix with a 4-module quiet zone. You can export a vector SVG QR code without signup or a pixel-exact 1024px PNG, and switch to Pure Black on White for commercial printing.</p>
+          <summary>Are the SVG and PNG QR codes high quality enough for printing?</summary>
+          <p class="faq-answer">Yes. You can download a crisp vector SVG that scales to any poster or banner size without losing sharpness, or a high-resolution 1024px PNG—and switch to Pure Black on White for commercial print.</p>
         </details>
         <details class="faq-item">
-          <summary>Do I need an account or login to shorten links?</summary>
-          <p class="faq-answer">No. Anyone can use this self-destructing URL shortener for up to 20 links per hour per IP address with zero signup or account dashboards. Direct QR Only has no rate limit because it runs locally in your browser. Public short links show a brief 5-second safety and ad-supported preview screen before forwarding, keeping the service free.</p>
+          <summary>Is ShadowQR free to use without creating an account?</summary>
+          <p class="faq-answer">Yes. Anyone can shorten up to 20 links per hour or generate unlimited direct QR codes with zero signup, and lightweight ads help keep the tool free.</p>
         </details>
         <details class="faq-item">
           <summary>What happens when someone opens or scans an expired link?</summary>
-          <p class="faq-answer">Visitors see a clean ShadowQR HTTP 410 Link Expired notice instead of a broken redirect or forwarding to an expired destination, ensuring stale shared links never forward silently after their window ends.</p>
+          <p class="faq-answer">Visitors see a clear Link Expired page letting them know the temporary link is no longer active, instead of being forwarded to an old destination or hitting a broken error.</p>
         </details>
         <details class="faq-item">
-          <summary>Which destination URLs are blocked for safety?</summary>
-          <p class="faq-answer">To prevent SSRF and phishing abuse in Short Link + QR mode, ShadowQR allows only public http:// and https:// URLs and blocks localhost, private IPv4/IPv6 ranges, cloud metadata addresses, embedded credentials, javascript:/data: URIs, and recursive ShadowQR domains.</p>
+          <summary>How does ShadowQR block spam and prevent link misuse?</summary>
+          <p class="faq-answer">Every shortened URL is screened to block unsafe protocols and private or local network addresses, all public links expire automatically within 24 hours, creation is rate-limited per IP, and anyone can report abuse directly via email.</p>
         </details>
       </div>
     </section>
