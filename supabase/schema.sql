@@ -11,6 +11,8 @@ create table if not exists public.short_links (
   created_at timestamptz not null default now()
 );
 
+alter table public.short_links add column if not exists is_permanent boolean not null default false;
+
 create index if not exists short_links_slug_idx on public.short_links (slug);
 create index if not exists short_links_expires_at_idx on public.short_links (expires_at) where expires_at is not null;
 
