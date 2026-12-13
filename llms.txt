@@ -30,7 +30,7 @@ ShadowLink offers three focused, zero-signup modes in one clean Warm Ivory studi
 - **Unsafe URL & Protocol Screening:** Only public `http://` and `https://` links are allowed; `javascript:`, `data:`, and embedded credentials are blocked.
 - **Private-Network Blocking:** `localhost`, private/local IP ranges, cloud metadata addresses, and recursive ShadowLink domains are automatically rejected.
 - **24-Hour Automatic Expiry & Rate Limits:** All public short links expire within 24 hours, and public link creation is rate-limited to 20 links per hour per IP address.
-- **Direct Abuse Reporting:** Anyone can report suspicious or abusive links directly via `mailto:abuse@shadowthakur.in`.
+- **Direct Abuse Reporting:** Anyone can report suspicious or abusive links directly via `mailto:shivamsinghsingh977@gmail.com`.
 - **Non-Intrusive Support:** Lightweight display ads on the web studio and the 5-second public redirect preview screen help keep the service free without requiring accounts or logins.
 
 ## Machine-Readable Endpoints

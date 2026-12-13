@@ -151,8 +151,8 @@ export function renderRedirectPreviewPage(
   const safeHostHtml = escapeHtml(hostname);
   const safeTargetJs = safeJsonStringForScript(targetUrl);
   const abuseHref = slug
-    ? `mailto:abuse@shadowthakur.in?subject=ShadowLink%20Abuse%20Report%20(${encodeURIComponent(`/${slug}`)})`
-    : "mailto:abuse@shadowthakur.in?subject=ShadowLink%20Abuse%20Report";
+    ? `mailto:shivamsinghsingh977@gmail.com?subject=ShadowLink%20Abuse%20Report%20(${encodeURIComponent(`/${slug}`)})`
+    : "mailto:shivamsinghsingh977@gmail.com?subject=ShadowLink%20Abuse%20Report";
   const safeAbuseHref = escapeHtml(abuseHref);
   const nonce = crypto.randomUUID().replace(/-/g, "");
 

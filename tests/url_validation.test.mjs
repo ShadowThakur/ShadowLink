@@ -145,7 +145,7 @@ test('redirect preview sets noindex/no-referrer headers, includes safety notice 
     true,
   );
   assert.equal(
-    html.includes('mailto:abuse@shadowthakur.in?subject=ShadowLink%20Abuse%20Report%20(%2Fk9P2mX)'),
+    html.includes('mailto:shivamsinghsingh977@gmail.com?subject=ShadowLink%20Abuse%20Report%20(%2Fk9P2mX)'),
     true,
   );
   assert.equal(html.match(/<\/script>/g)?.length, 1);
