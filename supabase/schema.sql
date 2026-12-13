@@ -1,4 +1,4 @@
--- ShadowQR v2 Supabase Schema
+-- ShadowLink v2 Supabase Schema
 -- Run in the Supabase SQL Editor if setting up a fresh project.
 
 create table if not exists public.short_links (

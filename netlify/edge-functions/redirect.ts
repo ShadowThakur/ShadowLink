@@ -41,7 +41,7 @@ function renderExpiredOrMissingPage(status: 404 | 410, isExpired: boolean): Resp
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>${title} - ShadowQR</title>
+  <title>${title} - ShadowLink</title>
   <style>
     :root {
       color-scheme: light;
@@ -122,7 +122,7 @@ function renderExpiredOrMissingPage(status: 404 | 410, isExpired: boolean): Resp
 </head>
 <body>
   <main class="card">
-    <a class="wordmark" href="/">ShadowQR</a>
+    <a class="wordmark" href="/">ShadowLink</a>
     <p class="status">${status} - ${isExpired ? "Expired" : "Unavailable"}</p>
     <h1>${title}</h1>
     <p>${bodyCopy}</p>
@@ -156,7 +156,7 @@ export function renderRedirectPreviewPage(targetUrl: string, hostname: string): 
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#FAF8F5" />
-  <title>Redirecting to ${safeHostHtml} - ShadowQR</title>
+  <title>Redirecting to ${safeHostHtml} - ShadowLink</title>
   <style>
     :root {
       color-scheme: light;
@@ -406,7 +406,7 @@ export function renderRedirectPreviewPage(targetUrl: string, hostname: string): 
           <rect x="14" y="14" width="3.5" height="3.5" fill="#9A5B34" />
           <rect x="18.5" y="18.5" width="3.5" height="3.5" fill="currentColor" />
         </svg>
-        <span>ShadowQR</span>
+        <span>ShadowLink</span>
       </a>
       <span class="badge-safety">Safety Preview</span>
     </div>
@@ -456,7 +456,7 @@ export function renderRedirectPreviewPage(targetUrl: string, hostname: string): 
   </main>
 
   <footer class="site-footer">
-    <a href="/">Create an expiring link</a> · <a href="mailto:abuse@shadowthakur.in?subject=ShadowQR%20Abuse%20Report">Report Abuse</a>
+    <a href="/">Create an expiring link</a> · <a href="mailto:abuse@shadowthakur.in?subject=ShadowLink%20Abuse%20Report">Report Abuse</a>
   </footer>
 
   <script nonce="${nonce}">

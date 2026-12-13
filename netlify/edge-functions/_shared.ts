@@ -1,10 +1,12 @@
-// Shared URL, slug, and anti-phishing safety helpers for ShadowQR edge functions.
+// Shared URL, slug, and anti-phishing safety helpers for ShadowLink edge functions.
 
-const SELF_DOMAINS = new Set([
+export const SELF_HOSTNAMES = new Set([
   "shadow-qr.netlify.app",
-  "qr.shadowthakur.in",
   "go.shadowthakur.in",
+  "link.shadowthakur.in",
+  "qr.shadowthakur.in",
 ]);
+const SELF_DOMAINS = SELF_HOSTNAMES;
 
 const NESTED_SHORTENER_DOMAINS = new Set([
   "bit.ly",
@@ -178,7 +180,7 @@ export function validateTargetUrl(
   }
 
   if (isBlockedHostname(parsed.hostname, requestHost)) {
-    return { ok: false, error: "Direct IP addresses, local hosts, and ShadowQR domains cannot be shortened." };
+    return { ok: false, error: "Direct IP addresses, local hosts, and ShadowLink domains cannot be shortened." };
   }
 
   if (isNestedShortener(parsed.hostname)) {

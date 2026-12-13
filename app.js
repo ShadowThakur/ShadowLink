@@ -369,8 +369,9 @@
   // --- URL Validation (matches backend anti-phishing rules for Short Link + QR mode) ---
   const SELF_DOMAINS = new Set([
     'shadow-qr.netlify.app',
-    'qr.shadowthakur.in',
     'go.shadowthakur.in',
+    'link.shadowthakur.in',
+    'qr.shadowthakur.in',
   ]);
 
   const NESTED_SHORTENERS = new Set([
@@ -451,7 +452,7 @@
       return { ok: false, error: 'URLs with embedded credentials are not allowed.' };
     }
     if (isBlockedHost(parsed.hostname)) {
-      return { ok: false, error: 'Direct IP addresses, local hosts, and ShadowQR links cannot be shortened.' };
+      return { ok: false, error: 'Direct IP addresses, local hosts, and ShadowLink links cannot be shortened.' };
     }
     if (isNestedShortenerHost(parsed.hostname)) {
       return { ok: false, error: 'Nested URL shortener links are not allowed.' };
@@ -613,7 +614,7 @@
   let adminOpen = false;
   let shortMatrix = null;
   let shortSvg = '';
-  let activeSlug = 'shadowqr';
+  let activeSlug = 'shadowlink';
   let activeExpiresMs = null;
   let countdownTimer = null;
   let copyTimer = null;
@@ -621,6 +622,7 @@
   let turnstileToken = '';
 
   const turnstileSiteKey = (
+    (typeof window.SHADOWLINK_TURNSTILE_SITE_KEY === 'string' && window.SHADOWLINK_TURNSTILE_SITE_KEY) ||
     (typeof window.SHADOWQR_TURNSTILE_SITE_KEY === 'string' && window.SHADOWQR_TURNSTILE_SITE_KEY) ||
     document.querySelector('meta[name="turnstile-site-key"]')?.getAttribute('content') ||
     ''
@@ -767,7 +769,7 @@
   function renderResult(data) {
     if (!resultStage || !resultShortUrl || !resultExpiryBadge || !qrHost) return;
     const shortUrl = data.short_url;
-    activeSlug = data.slug || 'shadowqr';
+    activeSlug = data.slug || 'shadowlink';
     shortMatrix = encodeQr(shortUrl);
 
     resultShortUrl.textContent = shortUrl;
@@ -996,11 +998,11 @@
   });
 
   downloadSvgBtn?.addEventListener('click', () => {
-    triggerSvgDownload(shortSvg, `shadowqr-${activeSlug}.svg`);
+    triggerSvgDownload(shortSvg, `shadowlink-${activeSlug}.svg`);
   });
 
   downloadPngBtn?.addEventListener('click', () => {
-    triggerPngDownload(shortMatrix, activeQrTheme, `shadowqr-${activeSlug}-1024px.png`);
+    triggerPngDownload(shortMatrix, activeQrTheme, `shadowlink-${activeSlug}-1024px.png`);
   });
 
   // --- Mode 2: Direct QR Only (Instant Client-Side, Live Preview, Zero DB) ---
@@ -1146,11 +1148,11 @@
   });
 
   directDownloadSvgBtn?.addEventListener('click', () => {
-    triggerSvgDownload(directSvg, 'shadowqr-direct.svg');
+    triggerSvgDownload(directSvg, 'shadowlink-direct.svg');
   });
 
   directDownloadPngBtn?.addEventListener('click', () => {
-    triggerPngDownload(directMatrix, activeQrTheme, 'shadowqr-direct-1024px.png');
+    triggerPngDownload(directMatrix, activeQrTheme, 'shadowlink-direct-1024px.png');
   });
 
   // --- Shared Contrast Switcher Event Wiring ---

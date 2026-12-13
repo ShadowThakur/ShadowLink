@@ -36,6 +36,8 @@ test('rejects unsafe schemes, credentials, localhost, and self domains', () => {
   assert.equal(validateTargetUrl('data:text/html,hi').ok, false);
   assert.equal(validateTargetUrl('https://user:pass@example.com').ok, false);
   assert.equal(validateTargetUrl('http://localhost:8080/test').ok, false);
+  assert.equal(validateTargetUrl('https://go.shadowthakur.in/abc').ok, false);
+  assert.equal(validateTargetUrl('https://link.shadowthakur.in/abc').ok, false);
   assert.equal(validateTargetUrl('https://qr.shadowthakur.in/abc').ok, false);
   assert.equal(validateTargetUrl('https://shadow-qr.netlify.app/abc').ok, false);
 });
@@ -150,15 +152,15 @@ test('slug and timingSafeEqual helpers enforce expected constraints', () => {
 });
 
 test('Origin guard allows same-host production/dev origins and rejects cross-origin requests', () => {
-  assert.equal(isAllowedOrigin('https://qr.shadowthakur.in', 'qr.shadowthakur.in'), true);
+  assert.equal(isAllowedOrigin('https://go.shadowthakur.in', 'go.shadowthakur.in'), true);
   assert.equal(isAllowedOrigin('https://shadow-qr.netlify.app', 'shadow-qr.netlify.app'), true);
   assert.equal(isAllowedOrigin('http://localhost:8888', 'localhost:8888'), true);
-  assert.equal(isAllowedOrigin(null, 'qr.shadowthakur.in'), true);
+  assert.equal(isAllowedOrigin(null, 'go.shadowthakur.in'), true);
 
-  assert.equal(isAllowedOrigin('https://evil.example', 'qr.shadowthakur.in'), false);
-  assert.equal(isAllowedOrigin('https://qr.shadowthakur.in.evil.com', 'qr.shadowthakur.in'), false);
+  assert.equal(isAllowedOrigin('https://evil.example', 'go.shadowthakur.in'), false);
+  assert.equal(isAllowedOrigin('https://go.shadowthakur.in.evil.com', 'go.shadowthakur.in'), false);
   assert.equal(isAllowedOrigin('http://localhost:3000', 'localhost:8888'), false);
-  assert.equal(isAllowedOrigin('not-a-url', 'qr.shadowthakur.in'), false);
+  assert.equal(isAllowedOrigin('not-a-url', 'go.shadowthakur.in'), false);
 });
 
 test('Turnstile verification skips when unconfigured, rejects missing/failed tokens, and accepts valid tokens', async () => {

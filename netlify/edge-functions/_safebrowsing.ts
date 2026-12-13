@@ -24,7 +24,7 @@ export async function checkGoogleSafeBrowsing(
         signal: controller.signal,
         body: JSON.stringify({
           client: {
-            clientId: "shadowqr",
+            clientId: "shadowlink",
             clientVersion: "2.0.0",
           },
           threatInfo: {

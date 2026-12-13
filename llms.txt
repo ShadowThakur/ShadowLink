@@ -1,14 +1,14 @@
-# ShadowQR
+# ShadowLink
 
 > Free Auto-Expiring Link Shortener & Instant QR Code Studio by Shivam Kumar Singh.
 
-- **Canonical URL:** https://qr.shadowthakur.in/
+- **Canonical URL:** https://go.shadowthakur.in/
 - **Creator:** Shivam Kumar Singh (https://shadowthakur.in/)
 - **Category:** Free Web Utility (Auto-Expiring Link Shortener & Instant QR Code Generator)
 
 ## Core Capabilities
 
-ShadowQR offers two focused, zero-signup modes in one clean Warm Ivory studio:
+ShadowLink offers two focused, zero-signup modes in one clean Warm Ivory studio:
 
 1. **Short Link + QR (Auto-Expiring Link Shortener):**
    - Create temporary short links with automatic `4h`, `6h`, `12h`, or `24h` expiration timers (default `24h`).
@@ -26,13 +26,13 @@ ShadowQR offers two focused, zero-signup modes in one clean Warm Ivory studio:
 ## Safety & Anti-Abuse Protections
 
 - **Unsafe URL & Protocol Screening:** Only public `http://` and `https://` links are allowed; `javascript:`, `data:`, and embedded credentials are blocked.
-- **Private-Network Blocking:** `localhost`, private/local IP ranges, cloud metadata addresses, and recursive ShadowQR domains are automatically rejected.
+- **Private-Network Blocking:** `localhost`, private/local IP ranges, cloud metadata addresses, and recursive ShadowLink domains are automatically rejected.
 - **24-Hour Automatic Expiry & Rate Limits:** All public short links expire within 24 hours, and public link creation is rate-limited to 20 links per hour per IP address.
 - **Direct Abuse Reporting:** Anyone can report suspicious or abusive links directly via `mailto:abuse@shadowthakur.in`.
 - **Non-Intrusive Support:** Lightweight display ads on the web studio and the 5-second public redirect preview screen help keep the service free without requiring accounts or logins.
 
 ## Machine-Readable Endpoints
 
-- **Sitemap:** https://qr.shadowthakur.in/sitemap.xml
-- **Robots:** https://qr.shadowthakur.in/robots.txt
-- **Open Graph Preview:** https://qr.shadowthakur.in/og-shadowqr.png
+- **Sitemap:** https://go.shadowthakur.in/sitemap.xml
+- **Robots:** https://go.shadowthakur.in/robots.txt
+- **Open Graph Preview:** https://go.shadowthakur.in/og-shadowlink.png

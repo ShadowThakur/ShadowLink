@@ -1251,13 +1251,13 @@ summary:focus-visible {
   color: var(--muted);
 }
 
-.compare-table .col-shadowqr {
+.compare-table .col-shadowlink {
   color: var(--ink);
   font-weight: 500;
   background: rgba(244, 239, 232, 0.45);
 }
 
-.compare-table thead .col-shadowqr {
+.compare-table thead .col-shadowlink {
   color: var(--copper);
   background: var(--surface-subtle);
 }

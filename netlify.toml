@@ -1,11 +1,11 @@
-# Netlify configuration for ShadowQR v2
+# Netlify configuration for ShadowLink v2
 # Required environment variables:
 #   SUPABASE_URL
 #   SUPABASE_SERVICE_ROLE_KEY
 #   ADMIN_PIN
 # Optional environment variables:
 #   GOOGLE_SAFE_BROWSING_KEY  (enables Google Safe Browsing API v4 URL lookup)
-#   TURNSTILE_SITE_KEY        (Cloudflare Turnstile public site key, or set window.SHADOWQR_TURNSTILE_SITE_KEY)
+#   TURNSTILE_SITE_KEY        (Cloudflare Turnstile public site key, or set window.SHADOWLINK_TURNSTILE_SITE_KEY)
 #   TURNSTILE_SECRET_KEY      (Cloudflare Turnstile secret key verified in shorten.ts)
 
 [[edge_functions]]

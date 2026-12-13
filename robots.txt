@@ -3,4 +3,4 @@ Allow: /
 Allow: /llms.txt
 Disallow: /api/
 
-Sitemap: https://qr.shadowthakur.in/sitemap.xml
+Sitemap: https://go.shadowthakur.in/sitemap.xml
