@@ -594,6 +594,7 @@
   const submitBtn = document.getElementById('submit-btn');
   const submitSpinner = document.getElementById('submit-spinner');
   const submitLabel = document.getElementById('submit-label');
+  const turnstileContainer = document.getElementById('turnstile-container');
 
   const resultStage = document.getElementById('result-stage');
   const resultExpiryBadge = document.getElementById('result-expiry-badge');
@@ -616,6 +617,48 @@
   let activeExpiresMs = null;
   let countdownTimer = null;
   let copyTimer = null;
+  let turnstileWidgetId = null;
+  let turnstileToken = '';
+
+  const turnstileSiteKey = (
+    (typeof window.SHADOWQR_TURNSTILE_SITE_KEY === 'string' && window.SHADOWQR_TURNSTILE_SITE_KEY) ||
+    document.querySelector('meta[name="turnstile-site-key"]')?.getAttribute('content') ||
+    ''
+  ).trim();
+
+  function initTurnstile() {
+    if (!turnstileSiteKey || !turnstileContainer) return;
+    turnstileContainer.hidden = false;
+    const renderWidget = () => {
+      if (!window.turnstile || turnstileWidgetId !== null) return;
+      turnstileWidgetId = window.turnstile.render(turnstileContainer, {
+        sitekey: turnstileSiteKey,
+        theme: 'light',
+        appearance: 'interaction-only',
+        callback: (token) => {
+          turnstileToken = token || '';
+        },
+        'expired-callback': () => {
+          turnstileToken = '';
+        },
+        'error-callback': () => {
+          turnstileToken = '';
+        },
+      });
+    };
+
+    if (window.turnstile) {
+      renderWidget();
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.onload = renderWidget;
+    document.head.appendChild(script);
+  }
 
   function syncUrlActionButton() {
     if (!urlInput || !urlActionBtn || !urlActionText || !pasteIcon || !clearIcon) return;
@@ -871,6 +914,17 @@
       if (slug) payload.custom_slug = slug;
     }
 
+    if (turnstileSiteKey) {
+      const widgetToken =
+        turnstileToken ||
+        (window.turnstile && turnstileWidgetId !== null ? window.turnstile.getResponse(turnstileWidgetId) : '') ||
+        turnstileContainer?.querySelector('input[name="cf-turnstile-response"]')?.value ||
+        '';
+      if (widgetToken) {
+        payload['cf-turnstile-response'] = widgetToken;
+      }
+    }
+
     submitBtn.disabled = true;
     submitBtn.setAttribute('aria-busy', 'true');
     submitSpinner?.removeAttribute('hidden');
@@ -897,6 +951,10 @@
       submitBtn.removeAttribute('aria-busy');
       submitSpinner?.setAttribute('hidden', '');
       submitLabel.textContent = 'Shorten & Generate QR';
+      if (turnstileSiteKey && window.turnstile && turnstileWidgetId !== null) {
+        turnstileToken = '';
+        window.turnstile.reset(turnstileWidgetId);
+      }
     }
   });
 
@@ -1138,4 +1196,5 @@
   syncUrlActionButton();
   syncDirectActionButton();
   renderDirectQrState();
+  initTurnstile();
 })();

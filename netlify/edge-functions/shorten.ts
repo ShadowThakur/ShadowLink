@@ -1,11 +1,19 @@
 import type { Context } from "https://edge.netlify.com";
 import {
   CUSTOM_SLUG_RE,
+  isAllowedOrigin,
   isReservedSlug,
   timingSafeEqual,
   validateTargetUrl,
 } from "./_shared.ts";
 import { checkGoogleSafeBrowsing } from "./_safebrowsing.ts";
+import {
+  cleanupExpiredRecords,
+  createSupabaseAdminFailureStore,
+  isAdminIpLockedOut,
+  recordAdminFailureAndCheckLockout,
+  verifyTurnstileToken,
+} from "./_botdefense.ts";
 
 const PUBLIC_EXPIRY_HOURS: Record<string, number> = {
   "4h": 4,
@@ -17,6 +25,7 @@ const PUBLIC_EXPIRY_HOURS: Record<string, number> = {
 const SLUG_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz";
 const RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+const CLEANUP_PROBABILITY = 0.05;
 
 // Per-isolate sliding-window fallback when optional rate_limits table is absent.
 const memoryHits = new Map<string, number[]>();
@@ -53,6 +62,15 @@ async function sha256Hex(value: string): Promise<string> {
     .join("");
 }
 
+function getClientIp(request: Request, context: Context): string {
+  return (
+    context.ip ||
+    request.headers.get("x-nf-client-connection-ip") ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown"
+  );
+}
+
 function checkMemoryRateLimit(ipHash: string): { allowed: boolean; remaining: number } {
   const now = Date.now();
   const cutoff = now - RATE_LIMIT_WINDOW_MS;
@@ -67,11 +85,10 @@ function checkMemoryRateLimit(ipHash: string): { allowed: boolean; remaining: nu
 }
 
 async function checkRateLimit(
-  ip: string,
+  ipHash: string,
   supabaseUrl: string,
   serviceKey: string,
 ): Promise<{ allowed: boolean; remaining: number }> {
-  const ipHash = await sha256Hex(ip);
   const cutoffIso = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
 
   try {
@@ -93,7 +110,6 @@ async function checkRateLimit(
         return { allowed: false, remaining: 0 };
       }
 
-      // Record hit (best-effort)
       await fetch(`${supabaseUrl}/rest/v1/rate_limits`, {
         method: "POST",
         headers: {
@@ -123,6 +139,16 @@ export default async function handler(request: Request, context: Context): Promi
     );
   }
 
+  const reqUrl = new URL(request.url);
+  const originHeader = request.headers.get("origin");
+  const secFetchSite = request.headers.get("sec-fetch-site");
+  if (!isAllowedOrigin(originHeader, reqUrl.host) || secFetchSite === "cross-site") {
+    return jsonResponse(
+      { error: "Cross-origin requests are not allowed." },
+      403,
+    );
+  }
+
   const supabaseUrl = Deno.env.get("SUPABASE_URL")?.replace(/\/+$/, "");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) {
@@ -130,6 +156,11 @@ export default async function handler(request: Request, context: Context): Promi
       { error: "Shortener service is not configured yet." },
       503,
     );
+  }
+
+  // Probabilistic ~5% background cleanup of expired public rows & stale rate_limits
+  if (Math.random() < CLEANUP_PROBABILITY) {
+    context.waitUntil(cleanupExpiredRecords(supabaseUrl, serviceKey));
   }
 
   let payload: Record<string, unknown>;
@@ -146,6 +177,9 @@ export default async function handler(request: Request, context: Context): Promi
     return jsonResponse({ error: "Invalid JSON body." }, 400);
   }
 
+  const clientIp = getClientIp(request, context);
+  const ipHash = await sha256Hex(clientIp);
+
   const rawExpiry = typeof payload.expiry === "string" ? payload.expiry.trim().toLowerCase() : "24h";
   const rawPin = typeof payload.admin_pin === "string" ? payload.admin_pin : "";
   const rawCustomSlug = typeof payload.custom_slug === "string" ? payload.custom_slug.trim() : "";
@@ -154,16 +188,50 @@ export default async function handler(request: Request, context: Context): Promi
   let isAdmin = false;
 
   if (rawPin.length > 0) {
+    const failKey = `admin_fail:${clientIp}`;
+    const adminStore = createSupabaseAdminFailureStore(supabaseUrl, serviceKey);
+
+    if (await isAdminIpLockedOut(failKey, adminStore)) {
+      return jsonResponse(
+        { error: "Too many failed Admin PIN attempts. Please try again in 1 hour." },
+        429,
+        { "Retry-After": "3600" },
+      );
+    }
+
     if (!configuredPin || !timingSafeEqual(rawPin, configuredPin)) {
+      const outcome = await recordAdminFailureAndCheckLockout(failKey, adminStore);
+      if (outcome.lockedOut) {
+        return jsonResponse(
+          { error: "Too many failed Admin PIN attempts. Please try again in 1 hour." },
+          429,
+          { "Retry-After": "3600" },
+        );
+      }
       return jsonResponse({ error: "Invalid admin PIN." }, 401);
     }
+
+    await adminStore.clearFailures(failKey);
     isAdmin = true;
   }
 
-  const reqUrl = new URL(request.url);
   const urlCheck = validateTargetUrl(payload.target_url, reqUrl.host, { isAdmin });
   if (!urlCheck.ok) {
     return jsonResponse({ error: urlCheck.error }, 400);
+  }
+
+  if (!isAdmin) {
+    const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
+    const turnstileToken =
+      typeof payload["cf-turnstile-response"] === "string"
+        ? payload["cf-turnstile-response"]
+        : typeof payload.cf_turnstile_response === "string"
+          ? payload.cf_turnstile_response
+          : "";
+    const turnstileCheck = await verifyTurnstileToken(turnstileToken, clientIp, turnstileSecret);
+    if (!turnstileCheck.ok) {
+      return jsonResponse({ error: turnstileCheck.error || "Bot verification failed." }, 403);
+    }
   }
 
   const safeBrowsingKey = Deno.env.get("GOOGLE_SAFE_BROWSING_KEY");
@@ -208,12 +276,7 @@ export default async function handler(request: Request, context: Context): Promi
 
   const rateHeaders: Record<string, string> = {};
   if (!isAdmin) {
-    const clientIp =
-      context.ip ||
-      request.headers.get("x-nf-client-connection-ip") ||
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
-    const limit = await checkRateLimit(clientIp, supabaseUrl, serviceKey);
+    const limit = await checkRateLimit(ipHash, supabaseUrl, serviceKey);
     rateHeaders["X-RateLimit-Limit"] = String(RATE_LIMIT_MAX);
     rateHeaders["X-RateLimit-Remaining"] = String(limit.remaining);
 
@@ -251,7 +314,6 @@ export default async function handler(request: Request, context: Context): Promi
     });
 
     let errText = insertRes.ok ? "" : await insertRes.text();
-    // Backward compatibility if Supabase short_links does not yet have is_permanent column
     if (!insertRes.ok && insertRes.status === 400 && errText.includes("is_permanent")) {
       insertRes = await fetch(`${supabaseUrl}/rest/v1/short_links`, {
         method: "POST",

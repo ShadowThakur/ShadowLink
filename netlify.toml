@@ -3,8 +3,10 @@
 #   SUPABASE_URL
 #   SUPABASE_SERVICE_ROLE_KEY
 #   ADMIN_PIN
-# Optional environment variable (enables Google Safe Browsing API v4 URL lookup on shorten):
-#   GOOGLE_SAFE_BROWSING_KEY
+# Optional environment variables:
+#   GOOGLE_SAFE_BROWSING_KEY  (enables Google Safe Browsing API v4 URL lookup)
+#   TURNSTILE_SITE_KEY        (Cloudflare Turnstile public site key, or set window.SHADOWQR_TURNSTILE_SITE_KEY)
+#   TURNSTILE_SECRET_KEY      (Cloudflare Turnstile secret key verified in shorten.ts)
 
 [[edge_functions]]
   path = "/api/shorten"
@@ -21,4 +23,4 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "DENY"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://pagead2.googlesyndication.com https://adservice.google.com https://tpc.googlesyndication.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com; connect-src 'self' https://safebrowsing.googleapis.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com; frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://pagead2.googlesyndication.com https://adservice.google.com https://tpc.googlesyndication.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com; connect-src 'self' https://challenges.cloudflare.com https://safebrowsing.googleapis.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com; frame-src https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"

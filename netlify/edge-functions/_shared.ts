@@ -196,6 +196,42 @@ export function validateTargetUrl(
   return { ok: true, url: parsed.toString() };
 }
 
+export function isAllowedOrigin(originHeader: string | null, requestHost: string): boolean {
+  if (!originHeader) {
+    return true;
+  }
+
+  let parsedOrigin: URL;
+  try {
+    parsedOrigin = new URL(originHeader);
+  } catch {
+    return false;
+  }
+
+  if (parsedOrigin.protocol !== "https:" && parsedOrigin.protocol !== "http:") {
+    return false;
+  }
+
+  const originHost = parsedOrigin.host.toLowerCase();
+  const originHostname = parsedOrigin.hostname.toLowerCase();
+  const reqHostLower = requestHost.toLowerCase();
+  const reqHostname = reqHostLower.split(":")[0];
+
+  if (originHost === reqHostLower) {
+    return true;
+  }
+
+  // Allow localhost / 127.0.0.1 in local dev when port matches or in dev hosts
+  if (
+    (originHostname === "localhost" || originHostname === "127.0.0.1") &&
+    (reqHostname === "localhost" || reqHostname === "127.0.0.1")
+  ) {
+    return originHost === reqHostLower;
+  }
+
+  return false;
+}
+
 export function isReservedSlug(slug: string): boolean {
   return RESERVED_SLUGS.has(slug.toLowerCase());
 }

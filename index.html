@@ -7,6 +7,7 @@
   <meta name="description" content="Create auto-expiring short links (4h–24h) or instant client-side QR codes for URLs, Wi-Fi, and text. Export vector SVG or 1024px PNG with zero signup." />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
   <meta name="theme-color" content="#FAF8F5" />
+  <meta name="turnstile-site-key" content="" />
   <link rel="canonical" href="https://qr.shadowthakur.in/" />
 
   <meta property="og:type" content="website" />
@@ -386,6 +387,8 @@
               </div>
               <p id="slug-hint" class="admin-hint">Optional custom path: 2 to 32 letters, numbers, hyphens, or underscores.</p>
             </div>
+
+            <div id="turnstile-container" class="turnstile-wrap" hidden></div>
 
             <div class="submit-wrap">
               <button type="submit" id="submit-btn" class="btn-primary">

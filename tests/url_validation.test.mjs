@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   CUSTOM_SLUG_RE,
   hasDangerousExtension,
+  isAllowedOrigin,
   isHighAbuseTld,
   isNestedShortener,
   isRawIpHostname,
@@ -11,6 +12,13 @@ import {
   timingSafeEqual,
   validateTargetUrl,
 } from '../netlify/edge-functions/_shared.ts';
+import {
+  cleanupExpiredRecords,
+  createMemoryAdminFailureStore,
+  isAdminIpLockedOut,
+  recordAdminFailureAndCheckLockout,
+  verifyTurnstileToken,
+} from '../netlify/edge-functions/_botdefense.ts';
 import { checkGoogleSafeBrowsing } from '../netlify/edge-functions/_safebrowsing.ts';
 import {
   escapeHtml,
@@ -139,4 +147,70 @@ test('slug and timingSafeEqual helpers enforce expected constraints', () => {
   assert.equal(isReservedSlug('llms.txt'), true);
   assert.equal(timingSafeEqual('pin-123', 'pin-123'), true);
   assert.equal(timingSafeEqual('pin-123', 'pin-124'), false);
+});
+
+test('Origin guard allows same-host production/dev origins and rejects cross-origin requests', () => {
+  assert.equal(isAllowedOrigin('https://qr.shadowthakur.in', 'qr.shadowthakur.in'), true);
+  assert.equal(isAllowedOrigin('https://shadow-qr.netlify.app', 'shadow-qr.netlify.app'), true);
+  assert.equal(isAllowedOrigin('http://localhost:8888', 'localhost:8888'), true);
+  assert.equal(isAllowedOrigin(null, 'qr.shadowthakur.in'), true);
+
+  assert.equal(isAllowedOrigin('https://evil.example', 'qr.shadowthakur.in'), false);
+  assert.equal(isAllowedOrigin('https://qr.shadowthakur.in.evil.com', 'qr.shadowthakur.in'), false);
+  assert.equal(isAllowedOrigin('http://localhost:3000', 'localhost:8888'), false);
+  assert.equal(isAllowedOrigin('not-a-url', 'qr.shadowthakur.in'), false);
+});
+
+test('Turnstile verification skips when unconfigured, rejects missing/failed tokens, and accepts valid tokens', async () => {
+  assert.deepEqual(await verifyTurnstileToken('', '1.1.1.1', undefined), { ok: true });
+
+  const missingRes = await verifyTurnstileToken('', '1.1.1.1', 'secret-key');
+  assert.equal(missingRes.ok, false);
+
+  const okFetch = async () => new Response(JSON.stringify({ success: true }), { status: 200 });
+  assert.deepEqual(await verifyTurnstileToken('valid-token', '1.1.1.1', 'secret-key', okFetch), { ok: true });
+
+  const failFetch = async () => new Response(JSON.stringify({ success: false }), { status: 200 });
+  assert.equal((await verifyTurnstileToken('bad-token', '1.1.1.1', 'secret-key', failFetch)).ok, false);
+
+  const errFetch = async () => {
+    throw new Error('Timeout');
+  };
+  assert.equal((await verifyTurnstileToken('tok', '1.1.1.1', 'secret-key', errFetch)).ok, false);
+});
+
+test('Admin PIN brute-force lockout triggers after 5 consecutive failures and clears on reset', async () => {
+  const store = createMemoryAdminFailureStore();
+  const key = 'admin_fail:203.0.113.10';
+  await store.clearFailures(key);
+
+  for (let i = 1; i <= 4; i++) {
+    const out = await recordAdminFailureAndCheckLockout(key, store);
+    assert.equal(out.count, i);
+    assert.equal(out.lockedOut, false);
+  }
+  assert.equal(await isAdminIpLockedOut(key, store), false);
+
+  const fifth = await recordAdminFailureAndCheckLockout(key, store);
+  assert.equal(fifth.count, 5);
+  assert.equal(fifth.lockedOut, true);
+  assert.equal(await isAdminIpLockedOut(key, store), true);
+
+  await store.clearFailures(key);
+  assert.equal(await isAdminIpLockedOut(key, store), false);
+});
+
+test('Probabilistic cleanup removes expired public short_links and stale rate_limits rows', async () => {
+  const deletedUrls = [];
+  const mockFetch = async (url, init) => {
+    deletedUrls.push({ url: String(url), method: init?.method });
+    return new Response(null, { status: 204 });
+  };
+
+  await cleanupExpiredRecords('https://example.supabase.co', 'svc-key', mockFetch);
+  assert.equal(deletedUrls.length, 2);
+  assert.equal(deletedUrls[0].method, 'DELETE');
+  assert.equal(deletedUrls[0].url.includes('/rest/v1/short_links?is_permanent=eq.false&expires_at=lt.'), true);
+  assert.equal(deletedUrls[1].method, 'DELETE');
+  assert.equal(deletedUrls[1].url.includes('/rest/v1/rate_limits?created_at=lt.'), true);
 });

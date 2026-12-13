@@ -33,6 +33,7 @@ create table if not exists public.rate_limits (
 );
 
 create index if not exists rate_limits_ip_created_idx on public.rate_limits (ip_hash, created_at desc);
+create index if not exists rate_limits_created_idx on public.rate_limits (created_at);
 
 alter table public.short_links enable row level security;
 alter table public.rate_limits enable row level security;
