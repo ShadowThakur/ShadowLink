@@ -11,15 +11,15 @@ import {
   isReservedSlug,
   timingSafeEqual,
   validateTargetUrl,
-} from '../netlify/edge-functions/_shared.ts';
+} from '../netlify/lib/shared.ts';
 import {
   cleanupExpiredRecords,
   createMemoryAdminFailureStore,
   isAdminIpLockedOut,
   recordAdminFailureAndCheckLockout,
   verifyTurnstileToken,
-} from '../netlify/edge-functions/_botdefense.ts';
-import { checkGoogleSafeBrowsing } from '../netlify/edge-functions/_safebrowsing.ts';
+} from '../netlify/lib/botdefense.ts';
+import { checkGoogleSafeBrowsing } from '../netlify/lib/safebrowsing.ts';
 import {
   escapeHtml,
   renderRedirectPreviewPage,

@@ -1,5 +1,5 @@
 import type { Context } from "https://edge.netlify.com";
-import { CUSTOM_SLUG_RE, isReservedSlug } from "./_shared.ts";
+import { CUSTOM_SLUG_RE, isReservedSlug } from "../lib/shared.ts";
 
 interface ShortLinkRow {
   slug: string;

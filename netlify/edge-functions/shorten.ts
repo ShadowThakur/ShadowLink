@@ -5,15 +5,15 @@ import {
   isReservedSlug,
   timingSafeEqual,
   validateTargetUrl,
-} from "./_shared.ts";
-import { checkGoogleSafeBrowsing } from "./_safebrowsing.ts";
+} from "../lib/shared.ts";
+import { checkGoogleSafeBrowsing } from "../lib/safebrowsing.ts";
 import {
   cleanupExpiredRecords,
   createSupabaseAdminFailureStore,
   isAdminIpLockedOut,
   recordAdminFailureAndCheckLockout,
   verifyTurnstileToken,
-} from "./_botdefense.ts";
+} from "../lib/botdefense.ts";
 
 const PUBLIC_EXPIRY_HOURS: Record<string, number> = {
   "4h": 4,
