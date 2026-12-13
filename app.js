@@ -538,41 +538,15 @@
     });
   }
 
-  // --- Two-Mode Accessible Tab Switcher ---
+  // --- Three-Mode Accessible Tab Switcher ---
   const tabs = Array.from(document.querySelectorAll('.mode-tab[role="tab"]'));
   const panels = Array.from(document.querySelectorAll('.mode-panel[role="tabpanel"]'));
+  const panelShort = document.getElementById('panel-short');
 
-  function activateModeTab(nextTab, moveFocus = false) {
-    if (!nextTab) return;
-    const targetId = nextTab.getAttribute('aria-controls');
-    tabs.forEach((tab) => {
-      const selected = tab === nextTab;
-      tab.classList.toggle('is-active', selected);
-      tab.setAttribute('aria-selected', String(selected));
-      tab.setAttribute('tabindex', selected ? '0' : '-1');
-    });
-    panels.forEach((panel) => {
-      panel.hidden = panel.id !== targetId;
-    });
-    if (moveFocus) nextTab.focus();
-  }
+  let activeShortMode = 'short-only';
+  let linkOnlyQrRevealed = false;
 
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => activateModeTab(tab, false));
-    tab.addEventListener('keydown', (e) => {
-      let nextIdx = -1;
-      if (e.key === 'ArrowRight') nextIdx = (index + 1) % tabs.length;
-      else if (e.key === 'ArrowLeft') nextIdx = (index - 1 + tabs.length) % tabs.length;
-      else if (e.key === 'Home') nextIdx = 0;
-      else if (e.key === 'End') nextIdx = tabs.length - 1;
-      if (nextIdx >= 0) {
-        e.preventDefault();
-        activateModeTab(tabs[nextIdx], true);
-      }
-    });
-  });
-
-  // --- Mode 1: Short Link + QR ---
+  // --- Modes 1 & 2: Short Link Only / Short Link + QR ---
   const form = document.getElementById('shorten-form');
   const urlInput = document.getElementById('url-input');
   const urlWrap = urlInput?.closest('.url-input-wrap');
@@ -602,6 +576,12 @@
   const resultCountdown = document.getElementById('result-countdown');
   const resultShortUrl = document.getElementById('result-short-url');
   const resultDestination = document.getElementById('result-destination');
+  const openLinkBtn = document.getElementById('open-link-btn');
+  const toggleQrBtn = document.getElementById('toggle-qr-btn');
+  const toggleQrLabel = document.getElementById('toggle-qr-label');
+  const shortContrastRow = document.getElementById('short-contrast-row');
+  const shortDownloadActions = document.getElementById('short-download-actions');
+  const qrColumn = document.getElementById('qr-column');
   const copyBtn = document.getElementById('copy-btn');
   const copyIcon = document.getElementById('copy-icon');
   const checkIcon = document.getElementById('check-icon');
@@ -609,6 +589,78 @@
   const qrHost = document.getElementById('qr-host');
   const downloadPngBtn = document.getElementById('download-png-btn');
   const downloadSvgBtn = document.getElementById('download-svg-btn');
+
+  function syncShortModeDisplay() {
+    const isLinkOnlyMode = activeShortMode === 'short-only';
+    const showQrNow = !isLinkOnlyMode || linkOnlyQrRevealed;
+
+    if (submitLabel && !submitBtn?.disabled) {
+      submitLabel.textContent = isLinkOnlyMode ? 'Shorten Link' : 'Shorten & Generate QR';
+    }
+
+    if (toggleQrBtn) {
+      toggleQrBtn.hidden = !isLinkOnlyMode;
+      toggleQrBtn.setAttribute('aria-expanded', String(linkOnlyQrRevealed));
+    }
+    if (toggleQrLabel) {
+      toggleQrLabel.textContent = linkOnlyQrRevealed ? 'Hide QR Code' : 'Show QR Code';
+    }
+
+    resultStage?.classList.toggle('is-link-only', !showQrNow);
+    resultStage?.setAttribute(
+      'aria-label',
+      showQrNow ? 'Generated short link and QR code' : 'Generated short link result',
+    );
+    if (shortContrastRow) shortContrastRow.hidden = !showQrNow;
+    if (shortDownloadActions) shortDownloadActions.hidden = !showQrNow;
+    if (qrColumn) qrColumn.hidden = !showQrNow;
+  }
+
+  function activateModeTab(nextTab, moveFocus = false) {
+    if (!nextTab) return;
+    const targetId = nextTab.getAttribute('aria-controls');
+    const mode = nextTab.getAttribute('data-studio-mode') || 'short-only';
+
+    tabs.forEach((tab) => {
+      const selected = tab === nextTab;
+      tab.classList.toggle('is-active', selected);
+      tab.setAttribute('aria-selected', String(selected));
+      tab.setAttribute('tabindex', selected ? '0' : '-1');
+    });
+
+    if (targetId === 'panel-short' && panelShort) {
+      panelShort.setAttribute('aria-labelledby', nextTab.id);
+    }
+
+    panels.forEach((panel) => {
+      panel.hidden = panel.id !== targetId;
+    });
+
+    if (mode === 'short-only' || mode === 'short-qr') {
+      activeShortMode = mode;
+      if (mode === 'short-only') {
+        linkOnlyQrRevealed = false;
+      }
+      syncShortModeDisplay();
+    }
+
+    if (moveFocus) nextTab.focus();
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateModeTab(tab, false));
+    tab.addEventListener('keydown', (e) => {
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (index + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (index - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+      if (nextIdx >= 0) {
+        e.preventDefault();
+        activateModeTab(tabs[nextIdx], true);
+      }
+    });
+  });
 
   let hasInteractedWithUrl = false;
   let adminOpen = false;
@@ -774,6 +826,9 @@
 
     resultShortUrl.textContent = shortUrl;
     resultShortUrl.href = shortUrl;
+    if (openLinkBtn) {
+      openLinkBtn.href = shortUrl;
+    }
     if (resultDestination) {
       resultDestination.textContent = data.target_url;
       resultDestination.title = data.target_url;
@@ -799,7 +854,9 @@
       }
     }
 
+    linkOnlyQrRevealed = false;
     renderShortQrPreview();
+    syncShortModeDisplay();
     resultStage.hidden = false;
 
     if (copyTimer) window.clearTimeout(copyTimer);
@@ -952,12 +1009,17 @@
       submitBtn.disabled = false;
       submitBtn.removeAttribute('aria-busy');
       submitSpinner?.setAttribute('hidden', '');
-      submitLabel.textContent = 'Shorten & Generate QR';
+      syncShortModeDisplay();
       if (turnstileSiteKey && window.turnstile && turnstileWidgetId !== null) {
         turnstileToken = '';
         window.turnstile.reset(turnstileWidgetId);
       }
     }
+  });
+
+  toggleQrBtn?.addEventListener('click', () => {
+    linkOnlyQrRevealed = !linkOnlyQrRevealed;
+    syncShortModeDisplay();
   });
 
   async function copyTextToClipboard(text) {
@@ -1197,6 +1259,7 @@
 
   syncUrlActionButton();
   syncDirectActionButton();
+  syncShortModeDisplay();
   renderDirectQrState();
   initTurnstile();
 })();

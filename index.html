@@ -86,7 +86,7 @@
           "priceCurrency": "INR"
         },
         "featureList": [
-          "Two-mode studio: Short Link + QR with expiry or instant client-side Direct QR Only",
+          "Three-mode studio: Short Link Only, Short Link + QR, or instant client-side Direct QR Only",
           "Zero-signup auto-expiring short links (4h, 6h, 12h, 24h)",
           "Instant in-browser QR code generation for URLs, Wi-Fi payloads, and plain text with zero server calls",
           "Vector SVG and high-resolution 1024px PNG downloads",
@@ -102,25 +102,25 @@
         "@type": "HowTo",
         "@id": "https://go.shadowthakur.in/#howto",
         "name": "How to create an expiring short link or instant direct QR code with ShadowLink",
-        "description": "Choose Short Link + QR for an auto-expiring redirect or Direct QR Only for instant offline QR encoding, then export vector SVG or 1024px PNG.",
+        "description": "Choose Short Link Only or Short Link + QR for an auto-expiring redirect, or Direct QR Only for instant offline QR encoding, then copy or export vector SVG and 1024px PNG.",
         "step": [
           {
             "@type": "HowToStep",
             "position": 1,
             "name": "Choose Mode & Paste Input",
-            "text": "Pick Short Link + QR for a public http:// or https:// URL, or switch to Direct QR Only to encode any URL, Wi-Fi payload, or plain text directly in your browser."
+            "text": "Pick Short Link Only for a fast expiring URL, Short Link + QR to include a printable QR code, or Direct QR Only to encode any URL, Wi-Fi payload, or plain text in your browser."
           },
           {
             "@type": "HowToStep",
             "position": 2,
             "name": "Set Self-Destruct Window or Preview Live",
-            "text": "In Short Link + QR mode, select a 4h, 6h, 12h, or 24h expiry window. In Direct QR Only mode, the QR matrix updates live as you type or paste with zero database requests."
+            "text": "In short link modes, select a 4h, 6h, 12h, or 24h expiry window. In Direct QR Only mode, the QR matrix updates live as you type or paste with zero database requests."
           },
           {
             "@type": "HowToStep",
             "position": 3,
             "name": "Share Short Link or Print QR",
-            "text": "Copy your short link in one click, toggle Classic Ink on Ivory or Pure Black on White, and download a crisp vector SVG or 1024px PNG."
+            "text": "Copy your short link in one click or reveal and export a crisp vector SVG or 1024px PNG in Classic Ink on Ivory or Pure Black on White."
           }
         ]
       },
@@ -138,10 +138,10 @@
           },
           {
             "@type": "Question",
-            "name": "What is the difference between Short Link + QR and Direct QR Only?",
+            "name": "What is the difference between Short Link Only, Short Link + QR, and Direct QR Only?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Short Link + QR creates a temporary, auto-expiring short link paired with a QR code. Direct QR Only runs completely inside your browser with no server storage, turning any URL, Wi-Fi password, or text note into an instant QR code."
+              "text": "Short Link Only creates a clean, auto-expiring short URL with a focused copy bar (and an optional Show QR Code button). Short Link + QR generates the short link alongside a print-ready QR code. Direct QR Only runs completely inside your browser with no server storage, turning any URL, Wi-Fi password, or text note into an instant QR code."
             }
           },
           {
@@ -225,11 +225,11 @@
       </div>
     </section>
 
-    <!-- Section 1: Hero & Two-Mode Interactive Studio -->
+    <!-- Section 1: Hero & Three-Mode Interactive Studio -->
     <section class="hero-studio" aria-labelledby="hero-heading">
       <header class="hero-header">
         <h1 id="hero-heading" class="hero-title">Expiring Link Shortener &amp; Instant QR Code Studio</h1>
-        <p class="hero-lead">Shorten public links with automatic 4h-24h self-destruction, or switch to Direct QR Only for instant in-browser QR codes on URLs, Wi-Fi, and text with zero signup.</p>
+        <p class="hero-lead">Create clean 4h-24h expiring short links, pair them with printable QR codes, or switch to Direct QR Only for instant in-browser encoding with zero signup.</p>
         <ul class="trust-pills" aria-label="Core capabilities">
           <li>Zero Signup</li>
           <li>4h-24h Auto-Expiry</li>
@@ -244,11 +244,24 @@
             <button
               type="button"
               role="tab"
-              id="tab-short"
+              id="tab-short-only"
               class="mode-tab is-active"
+              data-studio-mode="short-only"
               aria-selected="true"
               aria-controls="panel-short"
               tabindex="0"
+            >
+              Short Link Only
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-short-qr"
+              class="mode-tab"
+              data-studio-mode="short-qr"
+              aria-selected="false"
+              aria-controls="panel-short"
+              tabindex="-1"
             >
               Short Link + QR
             </button>
@@ -257,6 +270,7 @@
               role="tab"
               id="tab-direct"
               class="mode-tab"
+              data-studio-mode="direct-qr"
               aria-selected="false"
               aria-controls="panel-direct"
               tabindex="-1"
@@ -266,8 +280,8 @@
           </div>
         </div>
 
-        <!-- Mode 1: Short Link + QR (Supabase + Edge Functions) -->
-        <div id="panel-short" class="mode-panel" role="tabpanel" aria-labelledby="tab-short">
+        <!-- Modes 1 & 2: Short Link Only / Short Link + QR (Supabase + Edge Functions) -->
+        <div id="panel-short" class="mode-panel" role="tabpanel" aria-labelledby="tab-short-only">
           <form id="shorten-form" class="studio-form" novalidate>
             <div class="field-group">
               <label for="url-input" class="field-label">Destination URL</label>
@@ -393,13 +407,13 @@
             <div class="submit-wrap">
               <button type="submit" id="submit-btn" class="btn-primary">
                 <span id="submit-spinner" class="btn-spinner" aria-hidden="true" hidden></span>
-                <span id="submit-label">Shorten &amp; Generate QR</span>
+                <span id="submit-label">Shorten Link</span>
               </button>
               <p id="form-error" class="field-error" role="alert" hidden></p>
             </div>
           </form>
 
-          <section id="result-stage" class="result-stage" hidden aria-live="polite" aria-label="Generated short link and QR code">
+          <section id="result-stage" class="result-stage is-link-only" hidden aria-live="polite" aria-label="Generated short link result">
             <div class="result-grid">
               <div class="result-details">
                 <div class="result-meta">
@@ -423,7 +437,27 @@
 
                 <p class="result-destination" id="result-destination"></p>
 
-                <div class="contrast-row">
+                <div class="link-only-actions">
+                  <a id="open-link-btn" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                      <polyline points="15 3 21 3 21 9" />
+                      <line x1="10" y1="14" x2="21" y2="3" />
+                    </svg>
+                    <span>Open Link</span>
+                  </a>
+                  <button type="button" id="toggle-qr-btn" class="btn-secondary" aria-expanded="false" aria-controls="qr-column">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="7" height="7" rx="1" />
+                      <rect x="14" y="3" width="7" height="7" rx="1" />
+                      <rect x="3" y="14" width="7" height="7" rx="1" />
+                      <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2" />
+                    </svg>
+                    <span id="toggle-qr-label">Show QR Code</span>
+                  </button>
+                </div>
+
+                <div class="contrast-row" id="short-contrast-row" hidden>
                   <span class="contrast-label" id="contrast-label-short">QR Contrast</span>
                   <div class="contrast-switch" role="group" aria-labelledby="contrast-label-short">
                     <button type="button" class="contrast-pill is-active" data-qr-theme="ivory" aria-pressed="true">Classic Ink on Ivory</button>
@@ -431,7 +465,7 @@
                   </div>
                 </div>
 
-                <div class="download-actions">
+                <div class="download-actions" id="short-download-actions" hidden>
                   <button type="button" id="download-png-btn" class="btn-secondary">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -451,14 +485,14 @@
                 </div>
               </div>
 
-              <div class="qr-column">
+              <div class="qr-column" id="qr-column" hidden>
                 <div class="qr-card" id="qr-host" data-theme="ivory" role="img" aria-label="Scannable QR code for your short URL"></div>
               </div>
             </div>
           </section>
         </div>
 
-        <!-- Mode 2: Direct QR Only (100% Client-Side, Live Preview, Zero DB) -->
+        <!-- Mode 3: Direct QR Only (100% Client-Side, Live Preview, Zero DB) -->
         <div id="panel-direct" class="mode-panel" role="tabpanel" aria-labelledby="tab-direct" hidden>
           <div class="studio-form">
             <div class="field-group">
@@ -571,7 +605,7 @@
         <li class="editorial-card">
           <span class="step-index">01</span>
           <h3>Choose Mode &amp; Paste Input</h3>
-          <p>Pick <strong>Short Link + QR</strong> for a public <code>http://</code> or <code>https://</code> URL, or switch to <strong>Direct QR Only</strong> to encode any URL, Wi-Fi config, or plain text locally.</p>
+          <p>Pick <strong>Short Link Only</strong> for a fast expiring URL, <strong>Short Link + QR</strong> to include a printable QR code, or <strong>Direct QR Only</strong> to encode any URL, Wi-Fi config, or plain text locally.</p>
         </li>
         <li class="editorial-card">
           <span class="step-index">02</span>
@@ -581,7 +615,7 @@
         <li class="editorial-card">
           <span class="step-index">03</span>
           <h3>Share Short Link or Print QR</h3>
-          <p>Copy your compact short URL, switch between Classic Ink on Ivory and Pure Black on White, and download a crisp vector SVG or 1024px PNG.</p>
+          <p>Copy your compact short URL in one click, reveal the QR view anytime, switch between Classic Ink on Ivory and Pure Black on White, and download a crisp vector SVG or 1024px PNG.</p>
         </li>
       </ol>
     </section>
@@ -666,8 +700,8 @@
           <p class="faq-answer">Choose a 4h, 6h, 12h, or 24h timer when creating your short link. Once that time runs out, the link expires automatically and stops forwarding visitors.</p>
         </details>
         <details class="faq-item">
-          <summary>What is the difference between Short Link + QR and Direct QR Only?</summary>
-          <p class="faq-answer">Short Link + QR creates a temporary, auto-expiring short link paired with a QR code. Direct QR Only runs completely inside your browser with no server storage, turning any URL, Wi-Fi password, or text note into an instant QR code.</p>
+          <summary>What is the difference between Short Link Only, Short Link + QR, and Direct QR Only?</summary>
+          <p class="faq-answer">Short Link Only creates a clean, auto-expiring short URL with a focused copy bar (and an optional Show QR Code button). Short Link + QR generates the short link alongside a print-ready QR code. Direct QR Only runs completely inside your browser with no server storage, turning any URL, Wi-Fi password, or text note into an instant QR code.</p>
         </details>
         <details class="faq-item">
           <summary>Are the SVG and PNG QR codes high quality enough for printing?</summary>

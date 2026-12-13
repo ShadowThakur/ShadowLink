@@ -8,15 +8,17 @@
 
 ## Core Capabilities
 
-ShadowLink offers two focused, zero-signup modes in one clean Warm Ivory studio:
+ShadowLink offers three focused, zero-signup modes in one clean Warm Ivory studio:
 
-1. **Short Link + QR (Auto-Expiring Link Shortener):**
-   - Create temporary short links with automatic `4h`, `6h`, `12h`, or `24h` expiration timers (default `24h`).
-   - Once the timer expires, the link stops forwarding and displays a clear Link Expired page.
+1. **Short Link Only (Focused Auto-Expiring Shortener):**
+   - Default mode that generates a clean short link with automatic `4h`, `6h`, `12h`, or `24h` expiration timers (`24h` default).
+   - Displays a large copyable URL bar, 1-click Copy button, Open Link button, live expiry countdown, and an optional Show QR Code toggle.
+
+2. **Short Link + QR (Expiring Short Link with Printable QR):**
+   - Creates the same auto-expiring short link (`4h`, `6h`, `12h`, `24h`, or Admin custom permanent link) paired immediately with a print-ready QR code.
    - Public links show a brief 5-second safety preview and ad-supported screen before forwarding, while permanent Admin custom links forward directly (`302`).
-   - Automatically stamps a scannable QR code encoded with the short URL.
 
-2. **Direct QR Only (Offline Browser QR Generator):**
+3. **Direct QR Only (Offline Browser QR Generator):**
    - Runs 100% inside the browser with zero server storage, no API requests, and no rate limits.
    - Encodes any public URL, Wi-Fi network password (`WIFI:T:WPA;...`), or plain text note into an instant live QR code.
 

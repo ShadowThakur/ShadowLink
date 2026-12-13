@@ -1,5 +1,5 @@
 import type { Context } from "https://edge.netlify.com";
-import { CUSTOM_SLUG_RE, isReservedSlug } from "../lib/shared.ts";
+import { buildSupabaseHeaders, CUSTOM_SLUG_RE, isReservedSlug } from "../lib/shared.ts";
 
 interface ShortLinkRow {
   slug: string;
@@ -528,11 +528,9 @@ async function incrementClicks(
   try {
     const rpcRes = await fetch(`${supabaseUrl}/rest/v1/rpc/increment_short_link_clicks`, {
       method: "POST",
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
+      headers: buildSupabaseHeaders(serviceKey, {
         "Content-Type": "application/json",
-      },
+      }),
       body: JSON.stringify({ link_slug: slug }),
     });
     if (rpcRes.ok) return;
@@ -541,12 +539,10 @@ async function incrementClicks(
       `${supabaseUrl}/rest/v1/short_links?slug=eq.${encodeURIComponent(slug)}`,
       {
         method: "PATCH",
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
+        headers: buildSupabaseHeaders(serviceKey, {
           "Content-Type": "application/json",
           Prefer: "return=minimal",
-        },
+        }),
         body: JSON.stringify({ clicks: currentClicks + 1 }),
       },
     );
@@ -594,20 +590,14 @@ export default async function handler(request: Request, context: Context): Promi
     let lookupRes = await fetch(
       `${supabaseUrl}/rest/v1/short_links?slug=eq.${encodeURIComponent(slug)}&select=slug,target_url,expires_at,clicks,is_permanent&limit=1`,
       {
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
-        },
+        headers: buildSupabaseHeaders(serviceKey),
       },
     );
     if (!lookupRes.ok && lookupRes.status === 400) {
       lookupRes = await fetch(
         `${supabaseUrl}/rest/v1/short_links?slug=eq.${encodeURIComponent(slug)}&select=slug,target_url,expires_at,clicks&limit=1`,
         {
-          headers: {
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`,
-          },
+          headers: buildSupabaseHeaders(serviceKey),
         },
       );
     }

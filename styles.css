@@ -322,14 +322,14 @@ body {
   padding: clamp(1.3rem, 3.5vw, 2.1rem);
 }
 
-/* Two-Mode Segmented Tab Switcher */
+/* Three-Mode Segmented Tab Switcher */
 .mode-switcher-wrap {
   margin-bottom: 1.35rem;
 }
 
 .mode-tablist {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--border);
@@ -366,6 +366,16 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .mode-tab:hover:not(.is-active) {
     color: var(--ink);
+  }
+}
+
+@media (max-width: 560px) {
+  .mode-tab {
+    padding: 0.35rem 0.45rem;
+    font-size: 0.79rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
   }
 }
 
@@ -965,6 +975,31 @@ summary:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.btn-secondary[hidden],
+.contrast-row[hidden],
+.download-actions[hidden],
+.qr-column[hidden] {
+  display: none;
+}
+
+.result-stage.is-link-only .result-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.result-stage.is-link-only .short-link-box {
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+}
+
+.result-stage.is-link-only .short-url-text {
+  font-size: clamp(0.95rem, 2.2vw, 1.08rem);
+}
+
+.link-only-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
 }
 
 .contrast-row {

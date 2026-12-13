@@ -1,5 +1,6 @@
 import type { Context } from "https://edge.netlify.com";
 import {
+  buildSupabaseHeaders,
   CUSTOM_SLUG_RE,
   isAllowedOrigin,
   isReservedSlug,
@@ -95,11 +96,9 @@ async function checkRateLimit(
     const countRes = await fetch(
       `${supabaseUrl}/rest/v1/rate_limits?ip_hash=eq.${ipHash}&created_at=gte.${encodeURIComponent(cutoffIso)}&select=id&limit=21`,
       {
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
+        headers: buildSupabaseHeaders(serviceKey, {
           Prefer: "count=exact",
-        },
+        }),
       },
     );
 
@@ -112,12 +111,10 @@ async function checkRateLimit(
 
       await fetch(`${supabaseUrl}/rest/v1/rate_limits`, {
         method: "POST",
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
+        headers: buildSupabaseHeaders(serviceKey, {
           "Content-Type": "application/json",
           Prefer: "return=minimal",
-        },
+        }),
         body: JSON.stringify({ ip_hash: ipHash }),
       });
 
@@ -304,12 +301,10 @@ export default async function handler(request: Request, context: Context): Promi
 
     let insertRes = await fetch(`${supabaseUrl}/rest/v1/short_links`, {
       method: "POST",
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
+      headers: buildSupabaseHeaders(serviceKey, {
         "Content-Type": "application/json",
         Prefer: "return=representation",
-      },
+      }),
       body: JSON.stringify({ ...baseRow, is_permanent: isPermanent }),
     });
 
@@ -317,12 +312,10 @@ export default async function handler(request: Request, context: Context): Promi
     if (!insertRes.ok && insertRes.status === 400 && errText.includes("is_permanent")) {
       insertRes = await fetch(`${supabaseUrl}/rest/v1/short_links`, {
         method: "POST",
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
+        headers: buildSupabaseHeaders(serviceKey, {
           "Content-Type": "application/json",
           Prefer: "return=representation",
-        },
+        }),
         body: JSON.stringify(baseRow),
       });
       errText = insertRes.ok ? "" : await insertRes.text();
@@ -356,6 +349,7 @@ export default async function handler(request: Request, context: Context): Promi
       continue;
     }
 
+    console.error("Supabase insert failed:", insertRes.status, errText);
     return jsonResponse(
       { error: "Could not save short link. Please try again." },
       502,

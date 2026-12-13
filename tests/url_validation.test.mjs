@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  buildSupabaseHeaders,
   CUSTOM_SLUG_RE,
   hasDangerousExtension,
   isAllowedOrigin,
@@ -215,4 +216,20 @@ test('Probabilistic cleanup removes expired public short_links and stale rate_li
   assert.equal(deletedUrls[0].url.includes('/rest/v1/short_links?is_permanent=eq.false&expires_at=lt.'), true);
   assert.equal(deletedUrls[1].method, 'DELETE');
   assert.equal(deletedUrls[1].url.includes('/rest/v1/rate_limits?created_at=lt.'), true);
+});
+
+test('buildSupabaseHeaders sends apikey always and omits Bearer Authorization for sb_secret_ keys', () => {
+  const secretHeaders = buildSupabaseHeaders('sb_secret_abc123', {
+    'Content-Type': 'application/json',
+  });
+  assert.equal(secretHeaders.apikey, 'sb_secret_abc123');
+  assert.equal('Authorization' in secretHeaders, false);
+  assert.equal(secretHeaders['Content-Type'], 'application/json');
+
+  const jwtHeaders = buildSupabaseHeaders('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test.sig', {
+    Prefer: 'return=minimal',
+  });
+  assert.equal(jwtHeaders.apikey, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test.sig');
+  assert.equal(jwtHeaders.Authorization, 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test.sig');
+  assert.equal(jwtHeaders.Prefer, 'return=minimal');
 });

@@ -1,4 +1,5 @@
 // Bot-defense, Admin PIN brute-force lockout, and probabilistic DB cleanup helpers.
+import { buildSupabaseHeaders } from "./shared.ts";
 
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const TURNSTILE_TIMEOUT_MS = 3000;
@@ -45,10 +46,7 @@ export function createSupabaseAdminFailureStore(
         const res = await fetch(
           `${supabaseUrl}/rest/v1/rate_limits?ip_hash=eq.${encodeURIComponent(key)}&created_at=gte.${encodeURIComponent(cutoffIso)}&select=id&limit=${ADMIN_LOCKOUT_MAX_FAILS + 1}`,
           {
-            headers: {
-              apikey: serviceKey,
-              Authorization: `Bearer ${serviceKey}`,
-            },
+            headers: buildSupabaseHeaders(serviceKey),
           },
         );
         if (res.ok) {
@@ -65,12 +63,10 @@ export function createSupabaseAdminFailureStore(
       try {
         await fetch(`${supabaseUrl}/rest/v1/rate_limits`, {
           method: "POST",
-          headers: {
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`,
+          headers: buildSupabaseHeaders(serviceKey, {
             "Content-Type": "application/json",
             Prefer: "return=minimal",
-          },
+          }),
           body: JSON.stringify({ ip_hash: key }),
         });
       } catch {
@@ -84,11 +80,9 @@ export function createSupabaseAdminFailureStore(
           `${supabaseUrl}/rest/v1/rate_limits?ip_hash=eq.${encodeURIComponent(key)}`,
           {
             method: "DELETE",
-            headers: {
-              apikey: serviceKey,
-              Authorization: `Bearer ${serviceKey}`,
+            headers: buildSupabaseHeaders(serviceKey, {
               Prefer: "return=minimal",
-            },
+            }),
           },
         );
       } catch {
@@ -178,11 +172,9 @@ export async function cleanupExpiredRecords(
       `${supabaseUrl}/rest/v1/short_links?is_permanent=eq.false&expires_at=lt.${encodeURIComponent(nowIso)}`,
       {
         method: "DELETE",
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
+        headers: buildSupabaseHeaders(serviceKey, {
           Prefer: "return=minimal",
-        },
+        }),
       },
     );
 
@@ -191,11 +183,9 @@ export async function cleanupExpiredRecords(
         `${supabaseUrl}/rest/v1/short_links?expires_at=lt.${encodeURIComponent(nowIso)}`,
         {
           method: "DELETE",
-          headers: {
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`,
+          headers: buildSupabaseHeaders(serviceKey, {
             Prefer: "return=minimal",
-          },
+          }),
         },
       );
     }
@@ -208,11 +198,9 @@ export async function cleanupExpiredRecords(
       `${supabaseUrl}/rest/v1/rate_limits?created_at=lt.${encodeURIComponent(staleRateCutoffIso)}`,
       {
         method: "DELETE",
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
+        headers: buildSupabaseHeaders(serviceKey, {
           Prefer: "return=minimal",
-        },
+        }),
       },
     );
   } catch {

@@ -39,3 +39,30 @@ create index if not exists rate_limits_created_idx on public.rate_limits (create
 
 alter table public.short_links enable row level security;
 alter table public.rate_limits enable row level security;
+
+grant all on table public.short_links to service_role;
+grant all on table public.rate_limits to service_role;
+grant execute on function public.increment_short_link_clicks(text) to service_role;
+
+do $$
+begin
+  if to_regclass('public.rate_limits_id_seq') is not null then
+    execute 'grant all on sequence public.rate_limits_id_seq to service_role';
+  end if;
+end $$;
+
+drop policy if exists "service_role full access short_links" on public.short_links;
+create policy "service_role full access short_links"
+  on public.short_links
+  for all
+  to service_role
+  using (true)
+  with check (true);
+
+drop policy if exists "service_role full access rate_limits" on public.rate_limits;
+create policy "service_role full access rate_limits"
+  on public.rate_limits
+  for all
+  to service_role
+  using (true)
+  with check (true);
