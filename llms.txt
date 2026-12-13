@@ -2,7 +2,7 @@
 
 > Free Auto-Expiring Link Shortener & Instant QR Code Studio by Shivam Kumar Singh.
 
-- **Canonical URL:** https://go.shadowthakur.in/
+- **Canonical URL:** https://link.shadowthakur.in/
 - **Creator:** Shivam Kumar Singh (https://shadowthakur.in/)
 - **Category:** Free Web Utility (Auto-Expiring Link Shortener & Instant QR Code Generator)
 
@@ -35,6 +35,6 @@ ShadowLink offers three focused, zero-signup modes in one clean Warm Ivory studi
 
 ## Machine-Readable Endpoints
 
-- **Sitemap:** https://go.shadowthakur.in/sitemap.xml
-- **Robots:** https://go.shadowthakur.in/robots.txt
-- **Open Graph Preview:** https://go.shadowthakur.in/og-shadowlink.png
+- **Sitemap:** https://link.shadowthakur.in/sitemap.xml
+- **Robots:** https://link.shadowthakur.in/robots.txt
+- **Open Graph Preview:** https://link.shadowthakur.in/og-shadowlink.png

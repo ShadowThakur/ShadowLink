@@ -153,15 +153,15 @@ test('slug and timingSafeEqual helpers enforce expected constraints', () => {
 });
 
 test('Origin guard allows same-host production/dev origins and rejects cross-origin requests', () => {
-  assert.equal(isAllowedOrigin('https://go.shadowthakur.in', 'go.shadowthakur.in'), true);
+  assert.equal(isAllowedOrigin('https://link.shadowthakur.in', 'link.shadowthakur.in'), true);
   assert.equal(isAllowedOrigin('https://shadow-qr.netlify.app', 'shadow-qr.netlify.app'), true);
   assert.equal(isAllowedOrigin('http://localhost:8888', 'localhost:8888'), true);
-  assert.equal(isAllowedOrigin(null, 'go.shadowthakur.in'), true);
+  assert.equal(isAllowedOrigin(null, 'link.shadowthakur.in'), true);
 
-  assert.equal(isAllowedOrigin('https://evil.example', 'go.shadowthakur.in'), false);
-  assert.equal(isAllowedOrigin('https://go.shadowthakur.in.evil.com', 'go.shadowthakur.in'), false);
+  assert.equal(isAllowedOrigin('https://evil.example', 'link.shadowthakur.in'), false);
+  assert.equal(isAllowedOrigin('https://link.shadowthakur.in.evil.com', 'link.shadowthakur.in'), false);
   assert.equal(isAllowedOrigin('http://localhost:3000', 'localhost:8888'), false);
-  assert.equal(isAllowedOrigin('not-a-url', 'go.shadowthakur.in'), false);
+  assert.equal(isAllowedOrigin('not-a-url', 'link.shadowthakur.in'), false);
 });
 
 test('Turnstile verification skips when unconfigured, rejects missing/failed tokens, and accepts valid tokens', async () => {
