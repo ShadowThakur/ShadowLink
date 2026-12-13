@@ -1064,6 +1064,51 @@ summary:focus-visible {
 }
 
 /* Editorial Content Sections */
+.ad-slot-wrap {
+  width: 100%;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 0.65rem 0.9rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Safe separation below interactive studio buttons */
+.ad-slot-wrap--studio {
+  margin-top: 0.5rem;
+}
+
+/* Auto-collapse completely when no ad unit/script has populated the inner slot */
+.ad-slot-wrap:has(.ad-slot-inner:empty) {
+  display: none;
+}
+
+.ad-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ad-slot-inner {
+  width: 100%;
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .ad-slot-inner {
+    min-height: 90px;
+  }
+}
+
+/* Editorial Content Sections */
 .content-section {
   padding-top: clamp(2rem, 4vw, 3rem);
   border-top: 1px solid var(--border);

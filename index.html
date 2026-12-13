@@ -156,7 +156,7 @@
             "name": "Do I need an account or login to shorten links?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Anyone can use this self-destructing URL shortener for up to 20 links per hour per IP address with zero signup, cookies, or tracking dashboards. Direct QR Only has no rate limit because it runs locally in your browser."
+              "text": "No. Anyone can use this self-destructing URL shortener for up to 20 links per hour per IP address with zero signup or account dashboards. Direct QR Only has no rate limit because it runs locally in your browser. The web studio may display lightweight, non-intrusive ads to keep the service free, while all redirects remain direct HTTP 302 forwards."
             }
           },
           {
@@ -164,7 +164,7 @@
             "name": "What happens when someone opens or scans an expired link?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Visitors see a clean ShadowQR HTTP 410 Link Expired notice instead of a broken redirect or third-party ad page, ensuring stale shared links never forward silently after their window ends."
+              "text": "Visitors see a clean ShadowQR HTTP 410 Link Expired notice instead of a broken redirect or forced interstitial ad page, ensuring stale shared links never forward silently after their window ends."
             }
           },
           {
@@ -550,6 +550,11 @@
           </section>
         </div>
       </div>
+
+      <aside class="ad-slot-wrap ad-slot-wrap--studio" aria-label="Advertisement">
+        <span class="ad-label">Advertisement</span>
+        <div class="ad-slot-inner" id="ad-slot-studio"></div>
+      </aside>
     </section>
 
     <!-- Section 2: How It Works -->
@@ -582,7 +587,7 @@
     <section class="content-section" id="compare" aria-labelledby="compare-heading">
       <div class="section-head">
         <h2 id="compare-heading" class="section-title">Why Self-Destructing Links &amp; Direct QR Codes</h2>
-        <p class="section-sub">Built for ephemeral links and offline QR payloads that never require accounts or track visitors.</p>
+        <p class="section-sub">Built for ephemeral links and offline QR payloads without accounts or forced redirect interstitials.</p>
       </div>
 
       <div class="usecase-grid">
@@ -596,7 +601,7 @@
         </article>
         <article class="editorial-card">
           <h3>Clean Bio &amp; Temporary Shares</h3>
-          <p>Turn unwieldy campaign URLs into clean links with a self-destructing URL shortener and export a vector SVG QR code without signup or visitor retargeting pixels.</p>
+          <p>Turn unwieldy campaign URLs into clean links with a self-destructing URL shortener and export a vector SVG QR code without signup or forced redirect interstitials.</p>
         </article>
       </div>
 
@@ -631,14 +636,19 @@
               <td>Often locked behind paid team tiers</td>
             </tr>
             <tr>
-              <th scope="row">Ad / Tracker Bloat</th>
-              <td class="col-shadowqr">Zero interstitial ads, cookies, or pixels</td>
-              <td>Cookie prompts, analytics wrappers, or ad delays</td>
+              <th scope="row">Redirect Experience</th>
+              <td class="col-shadowqr">Direct HTTP 302 with zero interstitials or popups</td>
+              <td>Forced ad countdowns, popups, or wrapper delays</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
+
+    <aside class="ad-slot-wrap ad-slot-wrap--mid" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <div class="ad-slot-inner" id="ad-slot-mid"></div>
+    </aside>
 
     <!-- Section 4: FAQ Accordion -->
     <section class="content-section" id="faq" aria-labelledby="faq-heading">
@@ -662,11 +672,11 @@
         </details>
         <details class="faq-item">
           <summary>Do I need an account or login to shorten links?</summary>
-          <p class="faq-answer">No. Anyone can use this self-destructing URL shortener for up to 20 links per hour per IP address with zero signup, cookies, or tracking dashboards. Direct QR Only has no rate limit because it runs locally in your browser.</p>
+          <p class="faq-answer">No. Anyone can use this self-destructing URL shortener for up to 20 links per hour per IP address with zero signup or account dashboards. Direct QR Only has no rate limit because it runs locally in your browser. The web studio may display lightweight, non-intrusive ads to keep the service free, while all redirects remain direct HTTP 302 forwards.</p>
         </details>
         <details class="faq-item">
           <summary>What happens when someone opens or scans an expired link?</summary>
-          <p class="faq-answer">Visitors see a clean ShadowQR HTTP 410 Link Expired notice instead of a broken redirect or third-party ad page, ensuring stale shared links never forward silently after their window ends.</p>
+          <p class="faq-answer">Visitors see a clean ShadowQR HTTP 410 Link Expired notice instead of a broken redirect or forced interstitial ad page, ensuring stale shared links never forward silently after their window ends.</p>
         </details>
         <details class="faq-item">
           <summary>Which destination URLs are blocked for safety?</summary>
@@ -707,6 +717,7 @@
         <ul>
           <li><strong>Automatic expiration:</strong> Public short links expire automatically after 4, 6, 12, or 24 hours. Expired links return an unavailable notice.</li>
           <li><strong>Direct QR mode:</strong> Payloads entered in Direct QR Only are encoded locally in browser memory without transmission or storage.</li>
+          <li><strong>Redirects &amp; advertising:</strong> Shortened links perform direct HTTP 302 redirects without forced interstitial ad pages or popups. The web studio may display lightweight, non-intrusive ads to support free hosting.</li>
           <li><strong>Acceptable use:</strong> Do not shorten links to malware, phishing pages, illegal content, or local/private network addresses.</li>
           <li><strong>Rate limits:</strong> Public link shortening is limited to 20 links per hour per IP address to prevent abuse.</li>
         </ul>
