@@ -366,30 +366,30 @@
     a.click();
   }
 
-  // --- URL Validation (matches backend rules for Short Link + QR mode) ---
+  // --- URL Validation (matches backend anti-phishing rules for Short Link + QR mode) ---
   const SELF_DOMAINS = new Set([
     'shadow-qr.netlify.app',
     'qr.shadowthakur.in',
     'go.shadowthakur.in',
   ]);
 
-  function isPrivateIpv4(ip) {
-    const parts = ip.split('.').map(Number);
-    if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return false;
-    const [a, b, c] = parts;
-    return (
-      a === 0 ||
-      a === 10 ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      a === 127 ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 0 && c === 0) ||
-      (a === 192 && b === 168) ||
-      (a === 198 && (b === 18 || b === 19)) ||
-      a >= 224
-    );
-  }
+  const NESTED_SHORTENERS = new Set([
+    'bit.ly',
+    'tinyurl.com',
+    't.co',
+    'goo.gl',
+    'ow.ly',
+    'is.gd',
+    'buff.ly',
+    'cutt.ly',
+    'rebrand.ly',
+    'rb.gy',
+    'shorturl.at',
+    'tiny.cc',
+  ]);
+
+  const HIGH_ABUSE_TLDS = ['.tk', '.ml', '.ga', '.cf', '.gq'];
+  const DANGEROUS_EXT_RE = /\.(?:exe|apk|scr|bat|cmd|msi|vbs|ps1|dmg|iso)$/i;
 
   function isBlockedHost(hostname) {
     const lower = hostname.toLowerCase().replace(/\.$/, '');
@@ -411,13 +411,21 @@
       return true;
     }
     if (/^(0x[0-9a-f]+|0[0-7]+|\d+)$/i.test(lower)) return true;
-    if (/^\d+\.\d+\.\d+\.\d+$/.test(lower)) return isPrivateIpv4(lower);
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(lower)) return true;
     if (lower.startsWith('[') || lower.includes(':')) return true;
     if (!lower.includes('.')) return true;
     return false;
   }
 
-  function validateUrlInput(rawValue) {
+  function isNestedShortenerHost(hostname) {
+    const lower = hostname.toLowerCase().replace(/\.$/, '');
+    for (const domain of NESTED_SHORTENERS) {
+      if (lower === domain || lower.endsWith(`.${domain}`)) return true;
+    }
+    return false;
+  }
+
+  function validateUrlInput(rawValue, isAdminMode = false) {
     const trimmed = rawValue.trim();
     if (!trimmed) {
       return { ok: false, error: 'Enter a destination URL to shorten.' };
@@ -443,7 +451,17 @@
       return { ok: false, error: 'URLs with embedded credentials are not allowed.' };
     }
     if (isBlockedHost(parsed.hostname)) {
-      return { ok: false, error: 'Local, private, and ShadowQR links cannot be shortened.' };
+      return { ok: false, error: 'Direct IP addresses, local hosts, and ShadowQR links cannot be shortened.' };
+    }
+    if (isNestedShortenerHost(parsed.hostname)) {
+      return { ok: false, error: 'Nested URL shortener links are not allowed.' };
+    }
+    if (DANGEROUS_EXT_RE.test(parsed.pathname.replace(/\/+$/, ''))) {
+      return { ok: false, error: 'Direct links to executable or disk image files are not allowed.' };
+    }
+    const hostLower = parsed.hostname.toLowerCase().replace(/\.$/, '');
+    if (!isAdminMode && HIGH_ABUSE_TLDS.some((tld) => hostLower.endsWith(tld))) {
+      return { ok: false, error: 'Links on this domain extension are restricted for public shortening.' };
     }
     return { ok: true, url: parsed.toString() };
   }
@@ -753,7 +771,7 @@
       return;
     }
     hasInteractedWithUrl = true;
-    const check = validateUrlInput(val);
+    const check = validateUrlInput(val, adminOpen && Boolean(adminPinInput?.value));
     if (check.ok) {
       urlInput.value = check.url;
       setUrlError('');
@@ -768,7 +786,7 @@
     setFormError('');
     if (urlInput.value.trim().length > 0) hasInteractedWithUrl = true;
     if (urlWrap?.classList.contains('is-invalid')) {
-      const check = validateUrlInput(urlInput.value);
+      const check = validateUrlInput(urlInput.value, adminOpen && Boolean(adminPinInput?.value));
       if (check.ok || !urlInput.value.trim()) setUrlError('');
     }
   });
@@ -799,7 +817,7 @@
         return;
       }
       hasInteractedWithUrl = true;
-      const check = validateUrlInput(text);
+      const check = validateUrlInput(text, adminOpen && Boolean(adminPinInput?.value));
       urlInput.value = check.ok ? check.url : text;
       setUrlError(check.ok ? '' : check.error);
       syncUrlActionButton();
@@ -821,7 +839,7 @@
 
     setFormError('');
     hasInteractedWithUrl = true;
-    const urlCheck = validateUrlInput(urlInput.value);
+    const urlCheck = validateUrlInput(urlInput.value, adminOpen && Boolean(adminPinInput?.value));
     if (!urlCheck.ok) {
       setUrlError(urlCheck.error);
       urlInput.focus();

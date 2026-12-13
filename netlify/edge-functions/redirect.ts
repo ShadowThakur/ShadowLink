@@ -137,6 +137,7 @@ function renderExpiredOrMissingPage(status: 404 | 410, isExpired: boolean): Resp
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "no-store",
       "X-Robots-Tag": "noindex, nofollow",
+      "Referrer-Policy": "no-referrer",
     },
   });
 }
@@ -153,6 +154,7 @@ export function renderRedirectPreviewPage(targetUrl: string, hostname: string): 
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#FAF8F5" />
   <title>Redirecting to ${safeHostHtml} - ShadowQR</title>
   <style>
@@ -510,7 +512,7 @@ export function renderRedirectPreviewPage(targetUrl: string, hostname: string): 
       "Cache-Control": "no-store",
       "X-Robots-Tag": "noindex, nofollow",
       "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Referrer-Policy": "no-referrer",
       "X-Frame-Options": "DENY",
       "Content-Security-Policy": `default-src 'self'; script-src 'self' 'nonce-${nonce}' https://pagead2.googlesyndication.com https://adservice.google.com https://tpc.googlesyndication.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com; connect-src 'self' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com; frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`,
     },
@@ -652,6 +654,8 @@ export default async function handler(request: Request, context: Context): Promi
       headers: {
         Location: parsedTarget.toString(),
         "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Referrer-Policy": "no-referrer",
       },
     });
   }

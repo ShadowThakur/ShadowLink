@@ -5,6 +5,7 @@ import {
   timingSafeEqual,
   validateTargetUrl,
 } from "./_shared.ts";
+import { checkGoogleSafeBrowsing } from "./_safebrowsing.ts";
 
 const PUBLIC_EXPIRY_HOURS: Record<string, number> = {
   "4h": 4,
@@ -145,12 +146,6 @@ export default async function handler(request: Request, context: Context): Promi
     return jsonResponse({ error: "Invalid JSON body." }, 400);
   }
 
-  const reqUrl = new URL(request.url);
-  const urlCheck = validateTargetUrl(payload.target_url, reqUrl.host);
-  if (!urlCheck.ok) {
-    return jsonResponse({ error: urlCheck.error }, 400);
-  }
-
   const rawExpiry = typeof payload.expiry === "string" ? payload.expiry.trim().toLowerCase() : "24h";
   const rawPin = typeof payload.admin_pin === "string" ? payload.admin_pin : "";
   const rawCustomSlug = typeof payload.custom_slug === "string" ? payload.custom_slug.trim() : "";
@@ -163,6 +158,18 @@ export default async function handler(request: Request, context: Context): Promi
       return jsonResponse({ error: "Invalid admin PIN." }, 401);
     }
     isAdmin = true;
+  }
+
+  const reqUrl = new URL(request.url);
+  const urlCheck = validateTargetUrl(payload.target_url, reqUrl.host, { isAdmin });
+  if (!urlCheck.ok) {
+    return jsonResponse({ error: urlCheck.error }, 400);
+  }
+
+  const safeBrowsingKey = Deno.env.get("GOOGLE_SAFE_BROWSING_KEY");
+  const safeCheck = await checkGoogleSafeBrowsing(urlCheck.url, safeBrowsingKey);
+  if (!safeCheck.safe) {
+    return jsonResponse({ error: "Destination URL flagged as unsafe" }, 400);
   }
 
   if (rawExpiry === "permanent" && !isAdmin) {

@@ -1,10 +1,29 @@
-// Shared URL, slug, and IP safety helpers for ShadowQR edge functions.
+// Shared URL, slug, and anti-phishing safety helpers for ShadowQR edge functions.
 
 const SELF_DOMAINS = new Set([
   "shadow-qr.netlify.app",
   "qr.shadowthakur.in",
   "go.shadowthakur.in",
 ]);
+
+const NESTED_SHORTENER_DOMAINS = new Set([
+  "bit.ly",
+  "tinyurl.com",
+  "t.co",
+  "goo.gl",
+  "ow.ly",
+  "is.gd",
+  "buff.ly",
+  "cutt.ly",
+  "rebrand.ly",
+  "rb.gy",
+  "shorturl.at",
+  "tiny.cc",
+]);
+
+const HIGH_ABUSE_TLDS = [".tk", ".ml", ".ga", ".cf", ".gq"];
+
+const DANGEROUS_EXT_RE = /\.(?:exe|apk|scr|bat|cmd|msi|vbs|ps1|dmg|iso)$/i;
 
 const RESERVED_SLUGS = new Set([
   "api",
@@ -22,6 +41,10 @@ const RESERVED_SLUGS = new Set([
 ]);
 
 export const CUSTOM_SLUG_RE = /^[a-zA-Z0-9_-]{2,32}$/;
+
+function matchesDomainOrSubdomain(hostname: string, domain: string): boolean {
+  return hostname === domain || hostname.endsWith(`.${domain}`);
+}
 
 export function isPrivateOrReservedIpv4(ip: string): boolean {
   const parts = ip.split(".");
@@ -47,7 +70,7 @@ export function isPrivateOrReservedIpv6(host: string): boolean {
   const clean = host.replace(/^\[|\]$/g, "").toLowerCase();
   if (!clean.includes(":")) return false;
 
-  // Check IPv4-mapped IPv6 addresses like ::ffff:127.0.0.1 or ::ffff:7f00:1
+  // Check IPv4-mapped IPv6 addresses like ::ffff:127.0.0.1
   const v4Match = clean.match(/::ffff:(\d+\.\d+\.\d+\.\d+)$/);
   if (v4Match && isPrivateOrReservedIpv4(v4Match[1])) return true;
 
@@ -58,6 +81,32 @@ export function isPrivateOrReservedIpv6(host: string): boolean {
   }
   if (clean.startsWith("::ffff:")) return true;
   return false;
+}
+
+export function isRawIpHostname(hostname: string): boolean {
+  const lower = hostname.toLowerCase().replace(/\.$/, "");
+  if (/^(0x[0-9a-f]+|0[0-7]+|\d+)$/i.test(lower)) return true;
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(lower)) return true;
+  if (lower.startsWith("[") || lower.includes(":")) return true;
+  return false;
+}
+
+export function isNestedShortener(hostname: string): boolean {
+  const lower = hostname.toLowerCase().replace(/\.$/, "");
+  for (const domain of NESTED_SHORTENER_DOMAINS) {
+    if (matchesDomainOrSubdomain(lower, domain)) return true;
+  }
+  return false;
+}
+
+export function isHighAbuseTld(hostname: string): boolean {
+  const lower = hostname.toLowerCase().replace(/\.$/, "");
+  return HIGH_ABUSE_TLDS.some((tld) => lower.endsWith(tld));
+}
+
+export function hasDangerousExtension(pathname: string): boolean {
+  const cleanPath = pathname.replace(/\/+$/, "");
+  return DANGEROUS_EXT_RE.test(cleanPath);
 }
 
 export function isBlockedHostname(hostname: string, requestHost?: string): boolean {
@@ -75,7 +124,7 @@ export function isBlockedHostname(hostname: string, requestHost?: string): boole
   }
 
   for (const domain of SELF_DOMAINS) {
-    if (lower === domain || lower.endsWith(`.${domain}`)) {
+    if (matchesDomainOrSubdomain(lower, domain)) {
       return true;
     }
   }
@@ -87,23 +136,22 @@ export function isBlockedHostname(hostname: string, requestHost?: string): boole
     }
   }
 
-  // Reject integer/hex/octal obfuscated IP literals (e.g. 2130706433 or 0x7f000001)
-  if (/^(0x[0-9a-f]+|0[0-7]+|\d+)$/i.test(lower)) return true;
-  if (/^\d+\.\d+\.\d+\.\d+$/.test(lower)) {
-    return isPrivateOrReservedIpv4(lower);
-  }
-  if (lower.startsWith("[") || lower.includes(":")) {
-    return isPrivateOrReservedIpv6(lower);
-  }
+  // Block all direct raw IPv4, IPv6, and obfuscated numeric IP literals
+  if (isRawIpHostname(lower)) return true;
 
   // Require at least one dot for public hostnames
   if (!lower.includes(".")) return true;
   return false;
 }
 
+export interface ValidateUrlOptions {
+  isAdmin?: boolean;
+}
+
 export function validateTargetUrl(
   rawUrl: unknown,
   requestHost?: string,
+  options: ValidateUrlOptions = {},
 ): { ok: true; url: string } | { ok: false; error: string } {
   if (typeof rawUrl !== "string") {
     return { ok: false, error: "Please enter a valid URL." };
@@ -130,7 +178,19 @@ export function validateTargetUrl(
   }
 
   if (isBlockedHostname(parsed.hostname, requestHost)) {
-    return { ok: false, error: "This destination host cannot be shortened." };
+    return { ok: false, error: "Direct IP addresses, local hosts, and ShadowQR domains cannot be shortened." };
+  }
+
+  if (isNestedShortener(parsed.hostname)) {
+    return { ok: false, error: "Nested URL shortener links are not allowed." };
+  }
+
+  if (hasDangerousExtension(parsed.pathname)) {
+    return { ok: false, error: "Direct links to executable or disk image files are not allowed." };
+  }
+
+  if (!options.isAdmin && isHighAbuseTld(parsed.hostname)) {
+    return { ok: false, error: "Links on this domain extension are restricted for public shortening." };
   }
 
   return { ok: true, url: parsed.toString() };
