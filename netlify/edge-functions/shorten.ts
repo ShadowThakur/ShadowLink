@@ -2,8 +2,12 @@ import type { Context } from "https://edge.netlify.com";
 import {
   buildSupabaseHeaders,
   CUSTOM_SLUG_RE,
+  generateSlug,
+  getClientIp,
   isAllowedOrigin,
   isReservedSlug,
+  jsonResponse,
+  sha256Hex,
   timingSafeEqual,
   validateTargetUrl,
 } from "../lib/shared.ts";
@@ -23,54 +27,12 @@ const PUBLIC_EXPIRY_HOURS: Record<string, number> = {
   "24h": 24,
 };
 
-const SLUG_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz";
 const RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const CLEANUP_PROBABILITY = 0.05;
 
 // Per-isolate sliding-window fallback when optional rate_limits table is absent.
 const memoryHits = new Map<string, number[]>();
-
-function jsonResponse(
-  body: Record<string, unknown>,
-  status: number,
-  extraHeaders: Record<string, string> = {},
-): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-      ...extraHeaders,
-    },
-  });
-}
-
-function generateSlug(length = 6): string {
-  const bytes = new Uint8Array(length);
-  crypto.getRandomValues(bytes);
-  let out = "";
-  for (let i = 0; i < length; i++) {
-    out += SLUG_ALPHABET[bytes[i] % SLUG_ALPHABET.length];
-  }
-  return out;
-}
-
-async function sha256Hex(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-function getClientIp(request: Request, context: Context): string {
-  return (
-    context.ip ||
-    request.headers.get("x-nf-client-connection-ip") ||
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown"
-  );
-}
 
 function checkMemoryRateLimit(ipHash: string): { allowed: boolean; remaining: number } {
   const now = Date.now();

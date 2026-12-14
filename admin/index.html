@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Control Room - ShadowLink</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <a class="skip-link" href="#admin-main">Skip to admin workspace</a>
+
+  <header class="topbar">
+    <div class="topbar-inner admin-topbar-inner">
+      <div class="admin-brand-group">
+        <a class="brand" href="/">
+          <svg class="brand-mark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor" />
+            <rect x="4" y="4" width="4" height="4" fill="#FAF8F5" />
+            <rect x="14" y="2" width="8" height="8" rx="1.5" fill="currentColor" />
+            <rect x="16" y="4" width="4" height="4" fill="#FAF8F5" />
+            <rect x="2" y="14" width="8" height="8" rx="1.5" fill="currentColor" />
+            <rect x="4" y="16" width="4" height="4" fill="#FAF8F5" />
+            <rect x="14" y="14" width="3.5" height="3.5" fill="#9A5B34" />
+            <rect x="18.5" y="18.5" width="3.5" height="3.5" fill="currentColor" />
+          </svg>
+          <span class="brand-name">ShadowLink</span>
+        </a>
+        <span class="admin-env-pill">Admin</span>
+      </div>
+
+      <div class="admin-header-actions">
+        <a class="byline-link" href="/">Back to Studio</a>
+        <button type="button" id="refresh-btn" class="btn-secondary admin-btn-compact" hidden>
+          Refresh
+        </button>
+        <button type="button" id="lock-btn" class="btn-secondary admin-btn-compact" hidden>
+          Lock Session
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="admin-main" class="page-shell admin-shell">
+    <!-- PIN Unlock Gate -->
+    <section id="gate-view" class="admin-gate-wrap" aria-labelledby="gate-heading">
+      <div class="studio-card admin-gate-card">
+        <p class="admin-kicker">Protected Control Room</p>
+        <h1 id="gate-heading" class="hero-title admin-gate-title">Unlock ShadowLink Admin</h1>
+        <p class="admin-gate-copy">
+          Enter your configured Admin PIN to inspect links, review traffic telemetry, expire or delete abusive slugs, and issue permanent redirects.
+        </p>
+
+        <form id="pin-form" class="studio-form" novalidate>
+          <div class="field-group">
+            <label for="pin-input" class="field-label">Admin PIN</label>
+            <div class="url-input-wrap" id="pin-wrap">
+              <input
+                id="pin-input"
+                name="pin"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Enter Admin PIN"
+                required
+              />
+              <button
+                type="button"
+                id="pin-visibility-btn"
+                class="input-action-btn"
+                aria-pressed="false"
+                aria-label="Show Admin PIN"
+              >
+                Show
+              </button>
+            </div>
+            <p id="gate-error" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <button type="submit" id="unlock-btn" class="btn-primary">
+            <span class="btn-spinner" id="unlock-spinner" hidden aria-hidden="true"></span>
+            <span id="unlock-label">Unlock Control Room</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Unlocked Dashboard -->
+    <section id="dashboard-view" class="admin-dashboard" hidden aria-labelledby="dash-heading">
+      <div class="admin-page-head">
+        <div>
+          <p class="admin-kicker">Monitoring &amp; Moderation</p>
+          <h1 id="dash-heading" class="hero-title admin-dash-title">Link Directory &amp; Telemetry</h1>
+        </div>
+        <p id="last-synced" class="admin-sync-stamp" aria-live="polite"></p>
+      </div>
+
+      <p id="dash-banner" class="admin-banner" role="status" hidden></p>
+
+      <!-- KPI Cards -->
+      <section class="admin-kpi-grid" aria-label="Overview metrics">
+        <article class="studio-card admin-kpi-card">
+          <span class="admin-kpi-label">Total Links</span>
+          <strong class="admin-kpi-value" id="kpi-total">0</strong>
+        </article>
+        <article class="studio-card admin-kpi-card">
+          <span class="admin-kpi-label">Active Public</span>
+          <strong class="admin-kpi-value" id="kpi-active">0</strong>
+        </article>
+        <article class="studio-card admin-kpi-card">
+          <span class="admin-kpi-label">Permanent Admin</span>
+          <strong class="admin-kpi-value" id="kpi-permanent">0</strong>
+        </article>
+        <article class="studio-card admin-kpi-card">
+          <span class="admin-kpi-label">Total Clicks</span>
+          <strong class="admin-kpi-value" id="kpi-clicks">0</strong>
+        </article>
+        <article class="studio-card admin-kpi-card">
+          <span class="admin-kpi-label">Last 24h Created</span>
+          <strong class="admin-kpi-value" id="kpi-24h">0</strong>
+        </article>
+      </section>
+
+      <!-- Secondary Telemetry Strip -->
+      <div class="admin-telemetry-strip" aria-label="Abuse and rate-limit telemetry">
+        <span>Expired: <strong id="tel-expired">0</strong></span>
+        <span aria-hidden="true">·</span>
+        <span>Reported: <strong id="tel-reported">0</strong></span>
+        <span aria-hidden="true">·</span>
+        <span>1h Public Rate Hits: <strong id="tel-ratelimit">0</strong></span>
+        <span aria-hidden="true">·</span>
+        <span>Active PIN Lockouts: <strong id="tel-lockouts">0</strong></span>
+      </div>
+
+      <!-- Create Custom Permanent Slug -->
+      <section class="studio-card admin-create-card" aria-labelledby="create-perm-heading">
+        <div class="admin-section-bar">
+          <div>
+            <h2 id="create-perm-heading" class="admin-section-title">Create Custom Permanent Slug</h2>
+            <p class="admin-section-sub">Issues an instant HTTP 302 redirect with zero expiry window.</p>
+          </div>
+        </div>
+
+        <form id="create-perm-form" class="admin-create-grid" novalidate>
+          <div class="field-group">
+            <label for="perm-url-input" class="field-label field-label--compact">Destination URL</label>
+            <div class="url-input-wrap">
+              <input
+                id="perm-url-input"
+                type="url"
+                inputmode="url"
+                placeholder="https://example.com/launch"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="perm-slug-input" class="field-label field-label--compact">Custom Slug (optional)</label>
+            <div class="url-input-wrap">
+              <input
+                id="perm-slug-input"
+                type="text"
+                placeholder="e.g. resume or docs-2026"
+                maxlength="32"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="admin-create-submit">
+            <button type="submit" id="perm-create-btn" class="btn-primary btn-inline">
+              <span class="btn-spinner" id="perm-spinner" hidden aria-hidden="true"></span>
+              <span>Create Permanent Link</span>
+            </button>
+          </div>
+        </form>
+
+        <p id="perm-error" class="field-error admin-inline-msg" role="alert" hidden></p>
+        <div id="perm-result" class="admin-created-bar" hidden aria-live="polite">
+          <a id="perm-result-link" href="/" target="_blank" rel="noopener noreferrer"></a>
+          <button type="button" id="perm-copy-btn" class="btn-copy">Copy Short URL</button>
+        </div>
+      </section>
+
+      <!-- Live Links & Activity Table -->
+      <section class="studio-card admin-directory-card" aria-labelledby="links-heading">
+        <div class="admin-directory-head">
+          <div>
+            <h2 id="links-heading" class="admin-section-title">Short Links Directory</h2>
+            <p class="admin-section-sub">Search slugs or destinations, inspect targets safely, and moderate live entries.</p>
+          </div>
+
+          <div class="admin-search-wrap">
+            <label for="search-input" class="visually-hidden">Search by slug or destination URL</label>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search slug or destination..."
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="admin-filter-row" role="tablist" aria-label="Filter links by status">
+          <button type="button" role="tab" class="admin-filter-pill is-active" data-filter="all" aria-selected="true">
+            All <span class="admin-filter-count" id="count-all">0</span>
+          </button>
+          <button type="button" role="tab" class="admin-filter-pill" data-filter="active" aria-selected="false">
+            Active <span class="admin-filter-count" id="count-active">0</span>
+          </button>
+          <button type="button" role="tab" class="admin-filter-pill" data-filter="permanent" aria-selected="false">
+            Permanent <span class="admin-filter-count" id="count-permanent">0</span>
+          </button>
+          <button type="button" role="tab" class="admin-filter-pill" data-filter="expired" aria-selected="false">
+            Expired <span class="admin-filter-count" id="count-expired">0</span>
+          </button>
+          <button type="button" role="tab" class="admin-filter-pill" data-filter="reported" aria-selected="false">
+            Reported <span class="admin-filter-count" id="count-reported">0</span>
+          </button>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="links-heading" class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Slug</th>
+                <th scope="col">Destination</th>
+                <th scope="col">Status</th>
+                <th scope="col">Clicks</th>
+                <th scope="col">Created</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="links-tbody">
+              <tr>
+                <td colspan="6" class="admin-empty-cell">Loading links…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="admin-pagination" aria-label="Table pagination">
+          <span id="pagination-info" class="admin-pagination-info">Showing 0 items</span>
+          <div class="admin-pagination-btns">
+            <button type="button" id="prev-page-btn" class="btn-secondary admin-btn-compact" disabled>← Prev</button>
+            <button type="button" id="next-page-btn" class="btn-secondary admin-btn-compact" disabled>Next →</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-credit">
+        ShadowLink Admin Control Room · <a class="footer-link footer-link--strong" href="/">Public Studio</a>
+      </span>
+      <span class="footer-credit">noindex, nofollow · PIN authenticated</span>
+    </div>
+  </footer>
+
+  <!-- Safe Destination Inspector Dialog -->
+  <dialog id="inspect-dialog" class="terms-dialog admin-dialog" closedby="any" aria-labelledby="inspect-title">
+    <div class="terms-shell">
+      <div class="terms-head">
+        <h1 id="inspect-title" class="terms-title">Inspect Short Link</h1>
+        <form method="dialog">
+          <button type="submit" class="dialog-close" aria-label="Close destination inspector" autofocus>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </form>
+      </div>
+      <div class="terms-body admin-inspect-body" id="inspect-body"></div>
+      <div class="terms-foot">
+        <a id="inspect-open-link" class="btn-secondary admin-btn-compact" href="/" target="_blank" rel="noopener noreferrer">
+          Open Destination ↗
+        </a>
+        <form method="dialog">
+          <button type="submit" class="btn-primary btn-inline">Done</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Moderation Confirmation Dialog -->
+  <dialog id="confirm-dialog" class="terms-dialog admin-dialog" closedby="any" aria-labelledby="confirm-title">
+    <div class="terms-shell">
+      <div class="terms-head">
+        <h1 id="confirm-title" class="terms-title">Confirm Action</h1>
+        <form method="dialog">
+          <button type="submit" value="cancel" class="dialog-close" aria-label="Cancel action">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </form>
+      </div>
+      <p id="confirm-message" class="admin-confirm-msg"></p>
+      <form method="dialog" class="terms-foot admin-confirm-foot">
+        <button type="submit" value="cancel" class="btn-secondary" autofocus>Cancel</button>
+        <button type="submit" value="confirm" id="confirm-proceed-btn" class="btn-primary btn-inline">Proceed</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="/admin/admin.js" defer></script>
+</body>
+</html>

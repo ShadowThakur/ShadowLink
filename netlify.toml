@@ -13,8 +13,18 @@
   function = "shorten"
 
 [[edge_functions]]
+  path = "/api/admin"
+  function = "admin"
+
+[[edge_functions]]
   path = "/*"
   function = "redirect"
+
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
 
 [[headers]]
   for = "/*"

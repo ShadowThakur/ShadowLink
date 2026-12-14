@@ -580,6 +580,8 @@ export default async function handler(request: Request, context: Context): Promi
   if (
     path === "/" ||
     path === "/index.html" ||
+    path === "/admin" ||
+    path === "/admin/" ||
     path.startsWith("/api/") ||
     path.startsWith("/.netlify/") ||
     STATIC_EXT_RE.test(path)
